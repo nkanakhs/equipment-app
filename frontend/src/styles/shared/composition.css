@@ -1,0 +1,912 @@
+.checkout-results,
+.active-loans-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.checkout-action-form,
+.return-action-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e4eaf1;
+    border-radius: 12px;
+}
+.primary-button,
+.secondary-button,
+.team-edit-button,
+.team-delete-button,
+.edit-pdf-delete-button,
+.equipment-danger-delete-button,
+.app-confirm-cancel,
+.app-confirm-accept {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease;
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.team-edit-button:hover {
+    transform: translateY(-1px);
+}
+
+.primary-button:active,
+.secondary-button:active,
+.team-edit-button:active,
+.team-delete-button:active,
+.edit-pdf-delete-button:active,
+.equipment-danger-delete-button:active,
+.app-confirm-cancel:active,
+.app-confirm-accept:active {
+    transform: translateY(0) scale(0.985);
+}
+.dashboard-kpi-card,
+.dashboard-panel-card,
+.dashboard-recent-movements-card,
+.panel,
+.form-section-card {
+    transition:
+        transform 0.20s ease,
+        box-shadow 0.20s ease,
+        border-color 0.20s ease;
+}
+.equipment-table tbody tr,
+.dashboard-movements-table tbody tr,
+.history-table tbody tr,
+.data-table tbody tr {
+    transition:
+        background-color 0.16s ease,
+        transform 0.16s ease;
+}
+
+.equipment-table tbody tr:hover,
+.history-table tbody tr:hover,
+.data-table tbody tr:hover {
+    background: #f8fbfd;
+}
+.equipment-inspector-photo img,
+.detail-photo img,
+.edit-document-item,
+.team-item,
+.location-item,
+.category-item {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease;
+}
+
+.edit-document-item:hover,
+.team-item:hover,
+.location-item:hover,
+.category-item:hover {
+    transform: translateY(-1px);
+}
+.status,
+.dashboard-movement-pill {
+    transition:
+        transform 0.16s ease,
+        box-shadow 0.16s ease;
+}
+
+.status:hover,
+.dashboard-movement-pill:hover {
+    transform: translateY(-1px);
+}
+
+.panel,
+.form-section-card,
+.dashboard-panel-card,
+.dashboard-recent-movements-card {
+    border-radius: 12px;
+}
+.primary-button,
+.secondary-button,
+.team-edit-button,
+.team-delete-button,
+.edit-pdf-delete-button,
+.equipment-danger-delete-button {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 9px;
+    font-weight: 800;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.panel-header h2,
+.form-section-header h2 {
+    margin-bottom: 4px;
+}
+
+.panel-header p,
+.form-section-header p {
+    line-height: 1.45;
+}
+.panel:last-child,
+.form-section-card:last-child {
+    margin-bottom: 0;
+}
+
+.mission-history-panel,
+.history-table-panel {
+    margin-top: 18px;
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+
+.mission-history-panel .table-container,
+.history-table-panel .table-container {
+    margin-top: 0;
+}
+
+.mission-history-panel table,
+.history-table-panel table {
+    margin-top: 0;
+}
+
+p,
+label,
+td,
+th,
+input,
+select,
+textarea,
+button,
+a {
+    font-size: 13px;
+}
+
+small,
+.helper-text,
+.form-help,
+.panel-header p,
+.topbar p {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button,
+.team-delete-button,
+.mission-row-button {
+    min-height: 42px;
+    padding: 10px 16px;
+    font-size: 13px !important;
+    font-weight: 700;
+    border-radius: 10px;
+}
+
+.panel-header h2,
+.history-uniform-header h2,
+.reports-section-heading h2 {
+    font-size: 19px !important;
+}
+
+.panel-header p,
+.history-uniform-header p,
+.reports-section-heading p {
+    font-size: 12px !important;
+}
+
+table,
+.history-table,
+.reports-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+th,
+td,
+.history-table th,
+.history-table td,
+.reports-table th,
+.reports-table td {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.35;
+    padding: 11px 9px !important;
+    font-size: 12px !important;
+    vertical-align: middle;
+}
+
+th,
+.history-table th,
+.reports-table th {
+    font-size: 11px !important;
+    font-weight: 800;
+}
+.mono-value,
+.history-team,
+.report-detail-link,
+.mission-code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.status,
+.status-pill,
+.mission-status,
+.mission-item-pill {
+    min-height: 28px;
+    padding: 5px 9px;
+    font-size: 11px !important;
+    line-height: 1.2;
+}
+
+.kpi-card,
+.dashboard-kpi-card,
+.report-kpi-card {
+    min-width: 0;
+}
+
+.kpi-value,
+.dashboard-kpi-value,
+.report-kpi-value {
+    font-size: 30px !important;
+}
+
+.kpi-label,
+.dashboard-kpi-label,
+.report-kpi-label {
+    font-size: 12px !important;
+    line-height: 1.35;
+}
+
+.report-count-badge,
+.mission-history-count {
+    min-height: 32px;
+    padding: 6px 11px;
+    font-size: 11px !important;
+}
+
+.sidebar-nav a,
+.sidebar-nav button,
+.nav-item {
+    font-size: 13px !important;
+}
+
+@media (max-width: 1199px) {
+
+    .reports-two-column,
+    .team-assets-grid,
+    .missions-overview-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    th,
+    td,
+    .history-table th,
+    .history-table td,
+    .reports-table th,
+    .reports-table td {
+        font-size: 11px !important;
+        padding: 9px 7px !important;
+    }
+
+}
+
+.main-content *,
+.panel *,
+.table-container * {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+h1,
+.dashboard-hero h1,
+.topbar h1 {
+    font-size: 27px !important;
+    line-height: 1.18 !important;
+}
+h2,
+.panel-header h2,
+.dashboard-panel-header h2,
+.history-uniform-header h2 {
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+}
+p,
+td,
+label,
+input,
+select,
+textarea,
+button,
+a {
+    font-size: 13px !important;
+}
+small,
+.topbar p,
+.dashboard-hero p,
+.dashboard-panel-header p,
+.panel-header p,
+.helper-text,
+.form-help {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+}
+.sidebar-nav a,
+.sidebar-nav button,
+.menu-item,
+.nav-item {
+    font-size: 13px !important;
+}
+.primary-button,
+.secondary-button,
+.danger-button,
+.team-delete-button,
+.mission-row-button {
+    min-height: 42px;
+    padding: 10px 15px;
+    font-size: 13px !important;
+}
+.dashboard-kpi-card span,
+.kpi-label,
+.report-kpi-label {
+    font-size: 12px !important;
+}
+
+.dashboard-kpi-card strong,
+.kpi-value,
+.report-kpi-value {
+    font-size: 29px !important;
+}
+table th,
+.history-table th,
+.reports-table th {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+}
+
+table td,
+.history-table td,
+.reports-table td {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+}
+.status,
+.status-pill,
+.mission-status,
+.mission-item-pill,
+.report-count-badge,
+.mission-history-count {
+    font-size: 11px !important;
+}
+.equipment-row strong,
+.equipment-list-row strong,
+.mission-equipment-main strong,
+.mission-bulk-item-info strong {
+    font-size: 13px !important;
+}
+
+.equipment-row span,
+.equipment-list-row span,
+.equipment-row small,
+.equipment-list-row small,
+.mission-equipment-main span,
+.mission-equipment-main small,
+.mission-bulk-item-info > span {
+    font-size: 11px !important;
+}
+@media (max-width: 1200px) {
+
+    h1,
+    .dashboard-hero h1,
+    .topbar h1 {
+        font-size: 25px !important;
+    }
+
+    h2,
+    .panel-header h2,
+    .dashboard-panel-header h2,
+    .history-uniform-header h2 {
+        font-size: 19px !important;
+    }
+
+}
+h1,
+.dashboard-hero h1,
+.topbar h1 {
+    font-size:
+        calc(
+            27px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+h2,
+.panel-header h2,
+.dashboard-panel-header h2,
+.history-uniform-header h2 {
+    font-size:
+        calc(
+            20px
+            * var(--app-font-scale)
+        ) !important;
+}
+p,
+td,
+label,
+input,
+select,
+textarea,
+button,
+a {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+small,
+.topbar p,
+.dashboard-hero p,
+.dashboard-panel-header p,
+.panel-header p,
+.helper-text,
+.form-help {
+    font-size:
+        calc(
+            12px
+            * var(--app-font-scale)
+        ) !important;
+}
+.sidebar-nav a,
+.sidebar-nav button,
+.menu-item,
+.nav-item {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+.primary-button,
+.secondary-button,
+.danger-button,
+.team-delete-button,
+.mission-row-button {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+.dashboard-kpi-card span,
+.kpi-label,
+.report-kpi-label {
+    font-size:
+        calc(
+            12px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+.dashboard-kpi-card strong,
+.kpi-value,
+.report-kpi-value {
+    font-size:
+        calc(
+            29px
+            * var(--app-font-scale)
+        ) !important;
+}
+table th,
+.history-table th,
+.reports-table th {
+    font-size:
+        calc(
+            11px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+table td,
+.history-table td,
+.reports-table td {
+    font-size:
+        calc(
+            12px
+            * var(--app-font-scale)
+        ) !important;
+}
+.status,
+.status-pill,
+.mission-status,
+.mission-item-pill,
+.report-count-badge,
+.mission-history-count {
+    font-size:
+        calc(
+            11px
+            * var(--app-font-scale)
+        ) !important;
+}
+.equipment-row strong,
+.equipment-list-row strong,
+.mission-equipment-main strong,
+.mission-bulk-item-info strong {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+.equipment-row span,
+.equipment-list-row span,
+.equipment-row small,
+.equipment-list-row small,
+.mission-equipment-main span,
+.mission-equipment-main small,
+.mission-bulk-item-info > span {
+    font-size:
+        calc(
+            11px
+            * var(--app-font-scale)
+        ) !important;
+}
+h1,
+.dashboard-hero h1,
+.topbar h1 {
+    font-size:
+        calc(
+            27px
+            * var(--app-font-scale)
+        ) !important;
+}
+h2,
+.panel-header h2,
+.dashboard-panel-header h2,
+.history-uniform-header h2,
+.reports-section-heading h2,
+.equipment-inspector h2,
+.equipment-detail-panel h2 {
+    font-size:
+        calc(
+            20px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+h3,
+.mission-builder-heading h3,
+.mission-equipment-header h3 {
+    font-size:
+        calc(
+            17px
+            * var(--app-font-scale)
+        ) !important;
+}
+p,
+label,
+input,
+select,
+textarea,
+button,
+a,
+td,
+li,
+option {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+small,
+.helper-text,
+.form-help,
+.topbar p,
+.dashboard-hero p,
+.dashboard-panel-header p,
+.panel-header p,
+.history-date,
+.location-value,
+.mission-return-date,
+.mission-list-meta,
+.mission-list-progress,
+.report-table-subline,
+.team-assets-empty,
+.history-equipment-cell small,
+.equipment-meta,
+.equipment-list-meta,
+.equipment-secondary,
+.inspector-meta,
+.detail-meta {
+    font-size:
+        calc(
+            11px
+            * var(--app-font-scale)
+        ) !important;
+}
+.form-section-kicker,
+.breadcrumb,
+.mono-value,
+.mission-code,
+.mission-open-label,
+.mission-selected-count,
+.mission-select-all,
+.report-count-badge,
+.mission-history-count,
+.sidebar-footer-version {
+    font-size:
+        calc(
+            10.5px
+            * var(--app-font-scale)
+        ) !important;
+}
+.sidebar-nav a,
+.sidebar-nav button,
+.menu-item,
+.nav-item {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+.primary-button,
+.secondary-button,
+.danger-button,
+.team-delete-button,
+.mission-row-button,
+.equipment-export-button {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+.mission-overview-card strong,
+.mission-equipment-main strong,
+.mission-bulk-item-info strong,
+.mission-search-result strong,
+.checkout-card strong,
+.loan-card strong,
+.active-loan-card strong {
+    font-size:
+        calc(
+            13px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+.mission-overview-card span,
+.mission-equipment-main span,
+.mission-equipment-main small,
+.mission-bulk-item-info > span,
+.mission-search-result span,
+.checkout-card span,
+.loan-card span,
+.active-loan-card span,
+.checkout-card small,
+.loan-card small,
+.active-loan-card small {
+    font-size:
+        calc(
+            11px
+            * var(--app-font-scale)
+        ) !important;
+}
+table th,
+.history-table th,
+.reports-table th {
+    font-size:
+        calc(
+            11px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+table td,
+.history-table td,
+.reports-table td {
+    font-size:
+        calc(
+            12px
+            * var(--app-font-scale)
+        ) !important;
+}
+.status,
+.status-pill,
+.mission-status,
+.mission-item-pill {
+    font-size:
+        calc(
+            11px
+            * var(--app-font-scale)
+        ) !important;
+}
+.dashboard-kpi-card span,
+.kpi-label,
+.report-kpi-label {
+    font-size:
+        calc(
+            12px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+.dashboard-kpi-card strong,
+.kpi-value,
+.report-kpi-value {
+    font-size:
+        calc(
+            29px
+            * var(--app-font-scale)
+        ) !important;
+}
+@media (max-width: 1200px) {
+
+    table th,
+    .history-table th,
+    .reports-table th {
+        font-size:
+            calc(
+                10.5px
+                * var(--app-font-scale)
+            ) !important;
+    }
+
+    table td,
+    .history-table td,
+    .reports-table td {
+        font-size:
+            calc(
+                11.5px
+                * var(--app-font-scale)
+            ) !important;
+    }
+
+}
+
+p,
+label,
+input,
+select,
+textarea,
+button,
+a,
+li,
+option {
+    font-size: calc(13px * var(--app-font-scale)) !important;
+    line-height: 1.45 !important;
+}
+
+.mission-equipment-main span,
+.mission-equipment-main small,
+.mission-bulk-item-info > span,
+.checkout-card span,
+.loan-card span,
+.active-loan-card span,
+.checkout-card small,
+.loan-card small,
+.active-loan-card small {
+    font-size: calc(12px * var(--app-font-scale)) !important;
+}
+
+.status.on-mission,
+.on-mission {
+    background: #eef0ff !important;
+    color: #505fb5 !important;
+    border-color: #dfe3ff !important;
+}
+.dashboard-category-layout,
+.category-distribution-layout,
+.category-chart-layout {
+    grid-template-columns: 430px minmax(0, 1fr) !important;
+    column-gap: 24px !important;
+    justify-content: start !important;
+    align-items: center !important;
+}
+
+.dashboard-category-chart,
+.category-chart-wrap,
+.category-chart-container {
+    justify-content: flex-start !important;
+    align-items: center !important;
+    padding-left: 0 !important;
+    margin-left: -12px !important;
+}
+.dashboard-category-chart img,
+.dashboard-category-chart canvas,
+.dashboard-category-chart svg,
+.category-chart-wrap img,
+.category-chart-wrap canvas,
+.category-chart-wrap svg,
+.category-chart-container img,
+.category-chart-container canvas,
+.category-chart-container svg {
+    width: 365px !important;
+    max-width: 365px !important;
+    height: auto !important;
+}
+.dashboard-category-legend th,
+.category-legend th,
+.category-table th {
+    font-size: calc(15px * var(--app-font-scale)) !important;
+    font-weight: 800 !important;
+}
+
+.dashboard-category-legend td,
+.category-legend td,
+.category-table td {
+    font-size: calc(14px * var(--app-font-scale)) !important;
+    font-weight: 650 !important;
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+}
+.dashboard-category-legend,
+.category-legend,
+.category-table {
+    margin-left: -8px !important;
+}
+.dashboard-category-chart .chart-center-value,
+.category-chart-wrap .chart-center-value,
+.category-chart-container .chart-center-value {
+    font-size: calc(22px * var(--app-font-scale)) !important;
+    font-weight: 800 !important;
+}
+@media (min-width: 1400px) {
+    .dashboard-category-layout,
+    .category-distribution-layout,
+    .category-chart-layout {
+        grid-template-columns: 450px minmax(0, 1fr) !important;
+    }
+
+    .dashboard-category-chart img,
+    .dashboard-category-chart canvas,
+    .dashboard-category-chart svg,
+    .category-chart-wrap img,
+    .category-chart-wrap canvas,
+    .category-chart-wrap svg,
+    .category-chart-container img,
+    .category-chart-container canvas,
+    .category-chart-container svg {
+        width: 390px !important;
+        max-width: 390px !important;
+    }
+}
+
+.sidebar-user-avatar,
+.account-avatar {
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    border-radius:50%;
+    background:#ef8b1e;
+    color:#fff;
+    font-weight:950;
+}
+
+.user-admin-controls input,
+.user-admin-controls select,
+.user-reset-form input {
+    min-height:34px;
+}
+
+@media(max-width:760px) {
+    .user-create-grid,
+    .user-admin-controls { grid-template-columns:1fr; }
+}

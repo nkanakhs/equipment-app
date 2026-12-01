@@ -1,12 +1,14 @@
-from fastapi import HTTPException
+from app.core.http import RequestError
 from datetime import datetime
 
 
 def toast_redirect_url(path: str, message: str, toast_type: str = "success"):
     from urllib.parse import urlencode
 
-    separator = "&" if "?" in path else "?"
-    return path + separator + urlencode({"toast": message, "toast_type": toast_type})
+    base, marker, fragment = path.partition("#")
+    separator = "&" if "?" in base else "?"
+    query = urlencode({"toast": message, "toast_type": toast_type})
+    return base + separator + query + marker + fragment
 
 
 def parse_optional_coordinate(value, minimum, maximum, label):
@@ -16,9 +18,9 @@ def parse_optional_coordinate(value, minimum, maximum, label):
     try:
         number = float(value)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Το πεδίο {label} πρέπει να είναι αριθμός.")
+        raise RequestError(status_code=400, detail=f"Το πεδίο {label} πρέπει να είναι αριθμός.")
     if number < minimum or number > maximum:
-        raise HTTPException(
+        raise RequestError(
             status_code=400, detail=f"Το πεδίο {label} είναι εκτός επιτρεπτών ορίων."
         )
     return number

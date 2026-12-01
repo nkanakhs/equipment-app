@@ -1,0 +1,18 @@
+<main class="main-content">
+<header class="topbar"><div><h1>Ο λογαριασμός μου</h1><p>Στοιχεία σύνδεσης και ασφάλεια</p></div></header>
+<section class="panel account-profile-card">
+    <div class="account-avatar">{{ upper(user?.['full_name']?.slice(0, 1)) }}</div>
+    <div><h2>{{ user?.['full_name'] }}</h2><p>&#64;{{ user?.['username'] }}</p>
+    <span class="role-badge role-{{ lower(user?.['role']) }}">{{ user?.['role'] }}</span></div>
+</section>
+<section class="panel">
+<div class="panel-header"><div><h2>Αλλαγή Κωδικού</h2><p>Μετά την αλλαγή θα χρειαστεί νέα σύνδεση.</p></div></div>
+<form appAction method="post" action="/account/password" class="form-grid">
+<div class="form-field"><label>Τρέχων κωδικός</label><input type="password" name="current_password" required></div>
+<div class="form-field"><label>Νέος κωδικός</label><input type="password" name="new_password" minlength="8" required></div>
+<div class="form-field"><label>Επιβεβαίωση νέου κωδικού</label><input type="password" name="new_password_confirm" minlength="8" required></div>
+<div><button class="primary-button" type="submit">Αλλαγή Κωδικού</button></div>
+</form>
+</section>
+</main>
+

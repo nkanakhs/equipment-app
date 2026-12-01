@@ -1,0 +1,10 @@
+@media print {
+  equipment-sidebar,.topbar,.no-print,.app-toast-container { display:none !important; }
+  .app-container,.main-content,.picking-layout,.picking-editor { display:block !important; width:100% !important; margin:0 !important; padding:0 !important; }
+  .picking-list-index { display:none !important; }
+  .picking-editor { border:0 !important; box-shadow:none !important; }
+  .picking-table { font-size:10pt; }
+  .picking-table th,.picking-table td { padding:7px 5px; }
+  body { background:#fff !important; }
+  @page { size:A4 landscape; margin:10mm; }
+}

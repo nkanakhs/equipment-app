@@ -4,7 +4,7 @@ import tempfile
 import pytest
 from alembic import command
 from alembic.config import Config
-from fastapi.testclient import TestClient
+
 
 # Tests never open the delivered database or the original project database.
 _temporary_storage = tempfile.TemporaryDirectory(prefix="elm-tests-")
@@ -31,7 +31,7 @@ def clean_database():
 
 @pytest.fixture
 def anonymous():
-    with TestClient(app, follow_redirects=False) as client:
+    with app.test_client() as client:
         yield client
 
 

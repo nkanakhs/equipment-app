@@ -1,0 +1,74 @@
+<main class="main-content picking-page">
+<header class="topbar"><div><div class="breadcrumb">Βιβλιοθήκη Εξοπλισμού / Picking List</div><h1>Picking Lists</h1><p>Προετοιμασία υλικών για επόμενα ταξίδια και εργασίες πεδίου</p></div></header>
+
+<section class="picking-layout">
+<aside class="panel picking-list-index">
+<div class="panel-header"><div><h2>Λίστες</h2><p>Αποθηκευμένες λίστες προετοιμασίας</p></div></div>
+<form appAction class="picking-create-form" method="post" action="/picking-lists/new">
+<div class="form-field"><label>Τίτλος *</label><input name="title" required placeholder="π.χ. Μετρήσεις Μεγαλόπολης"></div>
+<div class="form-field"><label>Προορισμός</label><input name="destination"></div>
+<div class="form-field"><label>Ημερομηνία ταξιδιού</label><input name="travel_date" type="date"></div>
+<div class="form-field"><label>Ομάδα</label><input name="team_name"></div>
+<div class="form-field"><label>Σημειώσεις</label><textarea name="notes" rows="2"></textarea></div>
+<button class="primary-button" type="submit">+ Νέα Picking List</button>
+</form>
+<div class="picking-index-items">
+@for (pl of data.lists; track $index) {
+<a [class]="'picking-index-item ' + (truth(data.selected && data.selected['id']==pl['id']) ? 'active' : '')" [routerLink]="link('/picking-lists?list_id=' + (pl['id']))">
+<strong>{{ pl['list_code'] }} · {{ pl['title'] }}</strong><span>{{ pl['destination'] || 'Χωρίς προορισμό' }} · {{ pl['item_count'] }} υλικά</span><small>{{ pl['status'] }}</small>
+</a>
+} @empty {<p class="mission-small-empty">Δεν υπάρχουν Picking Lists.</p>}
+</div>
+</aside>
+
+<section class="panel picking-editor">
+@if (truth(data.selected)) {
+<div class="picking-print-header"><div><span class="form-section-kicker">{{ data.selected['list_code'] }}</span><h2>{{ data.selected['title'] }}</h2><p>{{ data.selected['destination'] || '—' }}@if (truth(data.selected['travel_date'])) { · {{ data.selected['travel_date'] }}}</p></div><button class="secondary-button no-print" type="button" (click)="print()">Εκτύπωση</button></div>
+
+<form appAction class="picking-meta-form no-print" method="post" action="/picking-lists/{{ data.selected['id'] }}/update">
+<div class="form-field"><label>Τίτλος</label><input name="title" value="{{ data.selected['title'] }}" required></div>
+<div class="form-field"><label>Προορισμός</label><input name="destination" value="{{ data.selected['destination'] || '' }}"></div>
+<div class="form-field"><label>Ημερομηνία</label><input type="date" name="travel_date" value="{{ data.selected['travel_date'] || '' }}"></div>
+<div class="form-field"><label>Ομάδα</label><input name="team_name" value="{{ data.selected['team_name'] || '' }}"></div>
+<div class="form-field"><label>Κατάσταση</label><select name="status"><option [selected]="truth(data.selected['status']=='Draft')">Draft</option><option [selected]="truth(data.selected['status']=='Έτοιμη')">Έτοιμη</option><option [selected]="truth(data.selected['status']=='Χρησιμοποιήθηκε')">Χρησιμοποιήθηκε</option></select></div>
+<div class="form-field picking-notes"><label>Σημειώσεις</label><textarea name="notes" rows="2">{{ data.selected['notes'] || '' }}</textarea></div>
+<button class="secondary-button" type="submit">Αποθήκευση στοιχείων</button>
+</form>
+
+<div class="picking-print-meta"><span><strong>Προορισμός:</strong> {{ data.selected['destination'] || '—' }}</span><span><strong>Ημερομηνία:</strong> {{ data.selected['travel_date'] || '—' }}</span><span><strong>Ομάδα:</strong> {{ data.selected['team_name'] || '—' }}</span></div>
+
+<div class="no-print picking-search-block">
+<form appQueryForm class="search-form" method="get" action="/picking-lists"><input type="hidden" name="list_id" value="{{ data.selected['id'] }}"><input name="q" value="{{ data.q }}" placeholder="Αναζήτηση εξοπλισμού για προσθήκη..."><button class="primary-button">Αναζήτηση</button></form>
+@if (truth(data.q)) {<div class="picking-search-results">@for (e of data.search_results; track $index) {<div class="picking-search-result"><div><strong>{{ e['code'] }} — {{ e['description'] }}</strong><span>{{ e['manufacturer'] || '' }} {{ e['model'] || '' }} · {{ e['status'] }}</span></div><button type="button" class="secondary-button compact-button picking-add-button" (click)="add(e['id'])" [disabled]="pendingItem !== null">Προσθήκη</button></div>} @empty {<p>Δεν βρέθηκε εξοπλισμός.</p>}</div>}
+</div>
+
+<div class="picking-table-wrap">
+<table class="picking-table"><thead><tr><th>#</th><th>Κωδικός</th><th>Περιγραφή</th><th>Κατασκευαστής / Μοντέλο</th><th>ΑΜ ΔΕΗ</th><th>Θέση</th><th>Διαθεσιμότητα</th><th class="print-check">✓</th><th class="no-print">Ενέργεια</th></tr></thead><tbody>
+@for (e of data.items; track $index) {<tr [class]="(truth(e['status']!='Διαθέσιμο') ? 'picking-unavailable-row' : '')"><td>{{ ($index + 1) }}</td><td>{{ e['code'] }}</td><td>{{ e['description'] }}</td><td>{{ e['manufacturer'] || '—' }} {{ e['model'] || '' }}</td><td>{{ e['dei_registry_number'] || '—' }}</td><td>{{ e['location'] || '—' }}</td><td><span [class]="'status ' + (truth(e['status']=='Διαθέσιμο') ? 'available' : (truth(e['status']=='Σε Χρήση') ? 'usage' : ''))">{{ e['status'] }}</span></td><td class="print-check">□</td><td class="no-print"><form appAction method="post" action="/picking-lists/{{ data.selected['id'] }}/items/{{ e['picking_item_id'] }}/delete"><button class="mission-row-button danger">Αφαίρεση</button></form></td></tr>} @empty {<tr><td colspan="9">Η λίστα είναι κενή.</td></tr>}
+</tbody></table>
+</div>
+} @else {<div class="mission-empty-detail"><strong>Επιλέξτε ή δημιουργήστε Picking List</strong><span>Η λίστα μπορεί να εκτυπωθεί και αργότερα να φορτωθεί απευθείας στη Χρέωση.</span></div>}
+</section>
+</section>
+</main>
+
+@if (message) {
+  <div class="picking-availability-modal is-open" (click)="closeAvailability()">
+    <div class="picking-availability-dialog" role="dialog" aria-modal="true"
+         aria-labelledby="pickModalTitle" (click)="$event.stopPropagation()">
+      <button type="button" class="equipment-lightbox-close" (click)="closeAvailability()" aria-label="Κλείσιμο">×</button>
+      <span class="form-section-kicker">ΕΛΕΓΧΟΣ ΔΙΑΘΕΣΙΜΟΤΗΤΑΣ</span>
+      <h2 id="pickModalTitle">Το υλικό δεν είναι διαθέσιμο</h2>
+      <p>{{ message }}</p>
+      @if (alternative; as item) {
+        <div class="picking-alternative-suggestion">
+          <span>Προτεινόμενη εναλλακτική</span>
+          <strong>{{ item.code }} — {{ item.description }}</strong>
+          <button type="button" class="primary-button" (click)="add(item.id, true)" [disabled]="pendingItem !== null">
+            Χρήση εναλλακτικής
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

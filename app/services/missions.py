@@ -1,15 +1,14 @@
-from fastapi import Request, Form, HTTPException
-from fastapi.responses import RedirectResponse
+from app.core.http import form, RequestError
+from app.core.http import redirect_to
 from datetime import datetime
 from app.db.session import get_connection, IntegrityError
-from app.core.templating import templates
+from app.core.http import page_data
 from app.core.presentation import toast_redirect_url
 from app.services.settings import get_settings
 from app.repositories import missions as queries
 
 
 def checkout_return_page(
-    request: Request,
     q: str = "",
     tab: str = "missions",
     mission_id: int | None = None,
@@ -82,9 +81,8 @@ def checkout_return_page(
                 cursor, (picking_list_id,)
             ).fetchall()
     connection.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="checkout_return.html",
+    return page_data(
+        "checkout_return",
         context={
             "available_equipment": available_equipment,
             "active_loans": active_loans,
@@ -107,32 +105,32 @@ def checkout_return_page(
     )
 
 
-def return_equipment(loan_id: int, return_date: str = Form(...), return_notes: str = Form("")):
+def return_equipment(loan_id: int, return_date: str = form(...), return_notes: str = form("")):
     connection = get_connection(write=True)
     cursor = connection.cursor()
     loan = queries.return_equipment_1(cursor, (loan_id,)).fetchone()
     if loan is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η ενεργή χρέωση δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η ενεργή χρέωση δεν βρέθηκε.")
     queries.return_equipment_2(cursor, (return_date.strip(), return_notes.strip(), loan_id))
     queries.return_equipment_3(cursor, (loan["equipment_id"],))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/checkout-return", "Η επιστροφή ολοκληρώθηκε επιτυχώς."),
         status_code=303,
     )
 
 
 def mission_detail_page(
-    request: Request, mission_id: int, mission_q: str = "", picking_list_id: int | None = None
+    mission_id: int, mission_q: str = "", picking_list_id: int | None = None
 ):
     connection = get_connection()
     cursor = connection.cursor()
     selected_mission = queries.mission_detail_page_1(cursor, (mission_id,)).fetchone()
     if selected_mission is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
     mission_items = queries.mission_detail_page_2(cursor, (mission_id,)).fetchall()
     mission_available_equipment = []
     if selected_mission["status"] in ("Προετοιμασία", "Ενεργή") and mission_q:
@@ -164,9 +162,8 @@ def mission_detail_page(
                 cursor, (picking_list_id,)
             ).fetchall()
     connection.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="mission_detail.html",
+    return page_data(
+        "mission_detail",
         context={
             "selected_mission": selected_mission,
             "mission_items": mission_items,
@@ -187,7 +184,7 @@ def delete_field_mission(mission_id: int):
     mission = queries.delete_field_mission_1(cursor, (mission_id,)).fetchone()
     if mission is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
     mission_items = queries.delete_field_mission_2(cursor, (mission_id,)).fetchall()
     for item in mission_items:
         if item["status"] == "Σε Αποστολή":
@@ -196,25 +193,25 @@ def delete_field_mission(mission_id: int):
     queries.delete_field_mission_5(cursor, (mission_id,))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/history/missions", "Η αποστολή διαγράφηκε επιτυχώς."),
         status_code=303,
     )
 
 
 def create_field_mission(
-    destination: str = Form(...),
-    team_name: str = Form(...),
-    departure_date: str = Form(...),
-    vehicle: str = Form(""),
-    license_plate: str = Form(""),
-    notes: str = Form(""),
+    destination: str = form(...),
+    team_name: str = form(...),
+    departure_date: str = form(...),
+    vehicle: str = form(""),
+    license_plate: str = form(""),
+    notes: str = form(""),
 ):
     destination = destination.strip()
     team_name = team_name.strip()
     departure_date = departure_date.strip()
     if not destination or not team_name or (not departure_date):
-        raise HTTPException(
+        raise RequestError(
             status_code=400,
             detail="Σταθμός / Προορισμός, Ομάδα και Ημερομηνία Αναχώρησης είναι υποχρεωτικά.",
         )
@@ -238,7 +235,7 @@ def create_field_mission(
     queries.create_field_mission_2(cursor, (mission_code, mission_id))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(
             f"/missions/{mission_id}", f"Η αποστολή {mission_code} δημιουργήθηκε."
         ),
@@ -252,7 +249,7 @@ def mission_replace_picking_item(mission_id: int, list_id: int, item_id: int, al
     mission = queries.mission_replace_picking_item_1(cursor, (mission_id,)).fetchone()
     if mission is None or mission["status"] not in ("Προετοιμασία", "Ενεργή"):
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/missions/{mission_id}",
                 "Η αποστολή δεν είναι διαθέσιμη για προσθήκη εξοπλισμού.",
@@ -263,7 +260,7 @@ def mission_replace_picking_item(mission_id: int, list_id: int, item_id: int, al
     alt = queries.mission_replace_picking_item_2(cursor, (alternative_id,)).fetchone()
     if alt is None or alt["status"] != "Διαθέσιμο":
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/missions/{mission_id}?picking_list_id={list_id}",
                 "Η εναλλακτική δεν είναι πλέον διαθέσιμη.",
@@ -276,7 +273,7 @@ def mission_replace_picking_item(mission_id: int, list_id: int, item_id: int, al
         connection.commit()
     except IntegrityError:
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/missions/{mission_id}?picking_list_id={list_id}",
                 "Η εναλλακτική υπάρχει ήδη στη Picking List.",
@@ -285,7 +282,7 @@ def mission_replace_picking_item(mission_id: int, list_id: int, item_id: int, al
             status_code=303,
         )
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(
             f"/missions/{mission_id}?picking_list_id={list_id}",
             f"Χρησιμοποιήθηκε η εναλλακτική {alt['code']}.",
@@ -300,10 +297,10 @@ def load_picking_list_into_mission(mission_id: int, list_id: int):
     mission = queries.load_picking_list_into_mission_1(cursor, (mission_id,)).fetchone()
     if mission is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
     if mission["status"] not in ("Προετοιμασία", "Ενεργή"):
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/missions/{mission_id}",
                 "Δεν μπορεί να φορτωθεί Picking List σε ολοκληρωμένη αποστολή.",
@@ -315,7 +312,7 @@ def load_picking_list_into_mission(mission_id: int, list_id: int):
     items = queries.load_picking_list_into_mission_3(cursor, (list_id,)).fetchall()
     if plist is None or not items:
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/missions/{mission_id}", "Η Picking List δεν βρέθηκε ή είναι κενή.", "error"
             ),
@@ -324,7 +321,7 @@ def load_picking_list_into_mission(mission_id: int, list_id: int):
     unavailable = [e for e in items if e["status"] != "Διαθέσιμο"]
     if unavailable:
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/missions/{mission_id}?picking_list_id={list_id}",
                 f"Η φόρτωση σταμάτησε: {len(unavailable)} υλικά δεν είναι διαθέσιμα.",
@@ -350,7 +347,7 @@ def load_picking_list_into_mission(mission_id: int, list_id: int):
     queries.load_picking_list_into_mission_7(cursor, (now, list_id))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(
             f"/missions/{mission_id}",
             f"Η Picking List {plist['list_code']} φορτώθηκε στην αποστολή ({added_count} νέα υλικά).",
@@ -359,16 +356,16 @@ def load_picking_list_into_mission(mission_id: int, list_id: int):
     )
 
 
-def add_mission_items_bulk(mission_id: int, equipment_ids: list[int] = Form(...)):
+def add_mission_items_bulk(mission_id: int, equipment_ids: list[int] = form(...)):
     connection = get_connection(write=True)
     cursor = connection.cursor()
     mission = queries.add_mission_items_bulk_1(cursor, (mission_id,)).fetchone()
     if mission is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
     if mission["status"] not in ("Προετοιμασία", "Ενεργή"):
         connection.close()
-        raise HTTPException(
+        raise RequestError(
             status_code=400, detail="Δεν μπορεί να προστεθεί εξοπλισμός σε ολοκληρωμένη αποστολή."
         )
     unique_ids = list(dict.fromkeys(equipment_ids))
@@ -399,30 +396,30 @@ def add_mission_items_bulk(mission_id: int, equipment_ids: list[int] = Form(...)
         if added_count != 1
         else "Προστέθηκε 1 αντικείμενο στην αποστολή."
     )
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/missions/{mission_id}", message), status_code=303
     )
 
 
-def add_equipment_to_mission(mission_id: int, equipment_id: int = Form(...)):
+def add_equipment_to_mission(mission_id: int, equipment_id: int = form(...)):
     connection = get_connection(write=True)
     cursor = connection.cursor()
     mission = queries.add_equipment_to_mission_1(cursor, (mission_id,)).fetchone()
     if mission is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
     if mission["status"] not in ("Προετοιμασία", "Ενεργή"):
         connection.close()
-        raise HTTPException(
+        raise RequestError(
             status_code=400, detail="Δεν μπορεί να προστεθεί εξοπλισμός σε ολοκληρωμένη αποστολή."
         )
     equipment = queries.add_equipment_to_mission_2(cursor, (equipment_id,)).fetchone()
     if equipment is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Ο εξοπλισμός δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Ο εξοπλισμός δεν βρέθηκε.")
     if equipment["status"] != "Διαθέσιμο":
         connection.close()
-        raise HTTPException(status_code=400, detail="Ο εξοπλισμός δεν είναι διαθέσιμος.")
+        raise RequestError(status_code=400, detail="Ο εξοπλισμός δεν είναι διαθέσιμος.")
     item_status = "Σε Αποστολή" if mission["status"] == "Ενεργή" else "Προετοιμασία"
     try:
         queries.add_equipment_to_mission_3(
@@ -434,11 +431,11 @@ def add_equipment_to_mission(mission_id: int, equipment_id: int = Form(...)):
         connection.commit()
     except IntegrityError:
         connection.close()
-        raise HTTPException(
+        raise RequestError(
             status_code=400, detail="Ο εξοπλισμός βρίσκεται ήδη στη λίστα της αποστολής."
         )
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/missions/{mission_id}", "Ο εξοπλισμός προστέθηκε στη λίστα."),
         status_code=303,
     )
@@ -450,13 +447,13 @@ def remove_equipment_from_mission_draft(mission_id: int, mission_item_id: int):
     mission = queries.remove_equipment_from_mission_draft_1(cursor, (mission_id,)).fetchone()
     if mission is None or mission["status"] != "Προετοιμασία":
         connection.close()
-        raise HTTPException(
+        raise RequestError(
             status_code=400, detail="Η αφαίρεση είναι διαθέσιμη μόνο στην προετοιμασία."
         )
     queries.remove_equipment_from_mission_draft_2(cursor, (mission_item_id, mission_id))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/missions/{mission_id}", "Ο εξοπλισμός αφαιρέθηκε από τη λίστα."),
         status_code=303,
     )
@@ -468,18 +465,18 @@ def start_field_mission(mission_id: int):
     mission = queries.start_field_mission_1(cursor, (mission_id,)).fetchone()
     if mission is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η αποστολή δεν βρέθηκε.")
     if mission["status"] != "Προετοιμασία":
         connection.close()
-        raise HTTPException(status_code=400, detail="Η αποστολή έχει ήδη ξεκινήσει.")
+        raise RequestError(status_code=400, detail="Η αποστολή έχει ήδη ξεκινήσει.")
     items = queries.start_field_mission_2(cursor, (mission_id,)).fetchall()
     if not items:
         connection.close()
-        raise HTTPException(status_code=400, detail="Προσθέστε τουλάχιστον ένα κομμάτι εξοπλισμού.")
+        raise RequestError(status_code=400, detail="Προσθέστε τουλάχιστον ένα κομμάτι εξοπλισμού.")
     unavailable = [item for item in items if item["equipment_status"] != "Διαθέσιμο"]
     if unavailable:
         connection.close()
-        raise HTTPException(
+        raise RequestError(
             status_code=400, detail="Κάποιος εξοπλισμός της λίστας δεν είναι πλέον διαθέσιμος."
         )
     equipment_ids = [item["equipment_id"] for item in items]
@@ -489,7 +486,7 @@ def start_field_mission(mission_id: int):
     queries.start_field_mission_5(cursor, (mission_id,))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/missions/{mission_id}", "Η εκτός έδρας αποστολή ξεκίνησε."),
         status_code=303,
     )
@@ -498,15 +495,15 @@ def start_field_mission(mission_id: int):
 def return_mission_item(
     mission_id: int,
     mission_item_id: int,
-    return_date: str = Form(...),
-    return_notes: str = Form(""),
+    return_date: str = form(...),
+    return_notes: str = form(""),
 ):
     connection = get_connection(write=True)
     cursor = connection.cursor()
     item = queries.return_mission_item_1(cursor, (mission_item_id, mission_id)).fetchone()
     if item is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Το ενεργό υλικό της αποστολής δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Το ενεργό υλικό της αποστολής δεν βρέθηκε.")
     queries.return_mission_item_2(
         cursor, (return_date.strip(), return_notes.strip(), mission_item_id)
     )
@@ -518,21 +515,21 @@ def return_mission_item(
         )
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/missions/{mission_id}", "Το υλικό επέστρεψε στα ράφια."),
         status_code=303,
     )
 
 
 def return_all_mission_items(
-    mission_id: int, return_date: str = Form(...), return_notes: str = Form("")
+    mission_id: int, return_date: str = form(...), return_notes: str = form("")
 ):
     connection = get_connection(write=True)
     cursor = connection.cursor()
     active_items = queries.return_all_mission_items_1(cursor, (mission_id,)).fetchall()
     if not active_items:
         connection.close()
-        raise HTTPException(
+        raise RequestError(
             status_code=400, detail="Δεν υπάρχουν υλικά προς επιστροφή σε αυτή την αποστολή."
         )
     equipment_ids = [item["equipment_id"] for item in active_items]
@@ -546,7 +543,7 @@ def return_all_mission_items(
     )
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(
             f"/missions/{mission_id}", "Όλος ο εξοπλισμός της αποστολής επέστρεψε στα ράφια."
         ),
@@ -560,7 +557,7 @@ def delete_history_movement(loan_id: int):
     loan = queries.delete_history_movement_1(cursor, (loan_id,)).fetchone()
     if loan is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η κίνηση δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η κίνηση δεν βρέθηκε.")
     equipment_id = loan["equipment_id"]
     queries.delete_history_movement_2(cursor, (loan_id,))
     active_count = queries.delete_history_movement_3(cursor, (equipment_id,)).fetchone()[0]
@@ -568,6 +565,6 @@ def delete_history_movement(loan_id: int):
         queries.delete_history_movement_4(cursor, (equipment_id,))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/history", "Η κίνηση διαγράφηκε από το ιστορικό."), status_code=303
     )

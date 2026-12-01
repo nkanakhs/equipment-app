@@ -1,12 +1,12 @@
-from fastapi import APIRouter
-from fastapi.responses import HTMLResponse
+from flask import Blueprint
+from app.routers import add_route
 from app.services import categories as handlers
 
-router = APIRouter()
+router = Blueprint('categories', __name__)
 
-router.add_api_route(
-    "/categories", handlers.categories_page, methods=["GET"], response_class=HTMLResponse
+add_route(
+    router, "/categories", handlers.categories_page, methods=["GET"]
 )
-router.add_api_route("/categories/new", handlers.create_category, methods=["POST"])
-router.add_api_route("/categories/{category_id}/edit", handlers.edit_category, methods=["POST"])
-router.add_api_route("/categories/{category_id}/delete", handlers.delete_category, methods=["POST"])
+add_route(router, "/categories/new", handlers.create_category, methods=["POST"])
+add_route(router, "/categories/{category_id}/edit", handlers.edit_category, methods=["POST"])
+add_route(router, "/categories/{category_id}/delete", handlers.delete_category, methods=["POST"])

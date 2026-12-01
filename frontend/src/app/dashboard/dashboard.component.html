@@ -1,0 +1,22 @@
+<main class="main-content dashboard-page">
+    <header class="dashboard-hero">
+        <div class="dashboard-hero-copy">
+            <h1>{{ data.settings?.application_name || 'Equipment Library Manager' }}</h1>
+            <p>{{ data.settings?.organization_name || 'Κλάδος Διαχείρισης Απόδοσης & Μετρήσεων' }}</p>
+        </div>
+        <div class="dashboard-hero-actions">
+            @if (user?.role === 'ADMIN') {
+                <a class="secondary-button" routerLink="/checkout-return">Χρέωση / Επιστροφή</a>
+                <a class="primary-button" routerLink="/equipment/new">Νέα καταχώριση</a>
+            }
+        </div>
+    </header>
+
+    <section class="dashboard-kpi-grid" aria-label="Διαθεσιμότητα εξοπλισμού">
+        @for (metric of metrics; track metric.label) {
+            <equipment-dashboard-metric [metric]="metric" />
+        }
+    </section>
+    <equipment-dashboard-map />
+</main>
+

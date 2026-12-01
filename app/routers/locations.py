@@ -1,12 +1,12 @@
-from fastapi import APIRouter
-from fastapi.responses import HTMLResponse
+from flask import Blueprint
+from app.routers import add_route
 from app.services import locations as handlers
 
-router = APIRouter()
+router = Blueprint('locations', __name__)
 
-router.add_api_route(
-    "/locations", handlers.locations_page, methods=["GET"], response_class=HTMLResponse
+add_route(
+    router, "/locations", handlers.locations_page, methods=["GET"]
 )
-router.add_api_route("/locations/new", handlers.create_location, methods=["POST"])
-router.add_api_route("/locations/{location_id}/edit", handlers.edit_location, methods=["POST"])
-router.add_api_route("/locations/{location_id}/delete", handlers.delete_location, methods=["POST"])
+add_route(router, "/locations/new", handlers.create_location, methods=["POST"])
+add_route(router, "/locations/{location_id}/edit", handlers.edit_location, methods=["POST"])
+add_route(router, "/locations/{location_id}/delete", handlers.delete_location, methods=["POST"])

@@ -1,0 +1,719 @@
+<main class="main-content teams-page">
+
+
+        <header class="topbar teams-topbar">
+
+            <div>
+
+                <div class="breadcrumb">
+                    Βιβλιοθήκη Εξοπλισμού / Πόροι & Σταθμοί
+                </div>
+
+                <h1>
+                    Πόροι & Σταθμοί
+                </h1>
+
+                <p>
+                    Διαχείριση ομάδων, οχημάτων, έδρας και σταθμών παραγωγής
+                </p>
+
+            </div>
+
+        </header>
+
+        @if (truth(user && user["role"] == "USER")) {
+        <div class="readonly-banner">
+            <strong>Προβολή μόνο</strong>
+            <span>Ο λογαριασμός USER δεν έχει δικαίωμα δημιουργίας, επεξεργασίας ή διαγραφής σε αυτή την ενότητα.</span>
+        </div>
+        }
+
+
+
+        @if (truth(! data.resource_section)) {
+        <section class="resource-hub-grid">
+            <a class="resource-hub-card" [routerLink]="link('/teams?section=groups')">
+                <span class="resource-hub-icon" aria-hidden="true">
+                    <img src="/static/groups.png?v=1600" alt="" class="resource-hub-approved-icon">
+                </span>
+                <div>
+                    <strong>Ομάδες</strong>
+                    <p>Δημιουργία και διαχείριση Ομάδων Μετρήσεων.</p>
+                    <small>{{ length(data.teams) }} καταχωρισμένες</small>
+                </div>
+                <b>→</b>
+            </a>
+
+            <a class="resource-hub-card" [routerLink]="link('/teams?section=vehicles')">
+                <span class="resource-hub-icon" aria-hidden="true">
+                    <img src="/static/vehicles.png?v=1600" alt="" class="resource-hub-approved-icon">
+                </span>
+                <div>
+                    <strong>Οχήματα</strong>
+                    <p>Οχήματα και πινακίδες για τις αποστολές.</p>
+                    <small>{{ length(data.vehicles) }} καταχωρισμένα</small>
+                </div>
+                <b>→</b>
+            </a>
+
+            <a class="resource-hub-card" [routerLink]="link('/teams?section=headquarters')">
+                <span class="resource-hub-icon" aria-hidden="true">
+                    <img src="/static/headquarters.png?v=1600" alt="" class="resource-hub-approved-icon">
+                </span>
+                <div>
+                    <strong>Έδρα</strong>
+                    <p>Σημείο εκκίνησης και συντεταγμένες της Έδρας.</p>
+                    <small>{{ data.headquarters['headquarters_name'] || 'Έδρα' }}</small>
+                </div>
+                <b>→</b>
+            </a>
+
+            <a class="resource-hub-card" [routerLink]="link('/teams?section=stations')">
+                <span class="resource-hub-icon" aria-hidden="true">
+                    <img src="/static/stations.png?v=1600" alt="" class="resource-hub-approved-icon">
+                </span>
+                <div>
+                    <strong>Σταθμοί</strong>
+                    <p>Μητρώο σταθμών παραγωγής, γεωγραφικά στοιχεία και προβολή στον χάρτη.</p>
+                    <small>{{ length(data.destinations) }} καταχωρισμένοι</small>
+                </div>
+                <b>→</b>
+            </a>
+        </section>
+        } @else {
+            <div class="resource-section-toolbar">
+                <a [routerLink]="link('/teams')" class="resource-back-button">← Πόροι & Σταθμοί</a>
+                <span>
+                    @if (truth(data.resource_section == 'groups')) {Ομάδες
+                    } @else if (truth(data.resource_section == 'vehicles')) {Οχήματα
+                    } @else if (truth(data.resource_section == 'headquarters')) {Έδρα
+                    } @else if (truth(data.resource_section == 'stations')) {Σταθμοί
+                    }
+                </span>
+            </div>
+        }
+
+
+        @if (truth(data.resource_section == "groups")) {
+        <section class="teams-layout">
+
+
+            <section class="team-create-card">
+
+                <div class="team-card-header">
+
+                    <div>
+
+                        <span class="form-section-kicker"></span>
+
+                        <h2>
+                            Νέα Ομάδα
+                        </h2>
+
+                        <p>
+                            Προσθέστε νέα Ομάδα Μετρήσεων
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                @if (truth(user && user["role"] == "ADMIN")) {<form appAction
+                    method="post"
+                    action="/teams/new"
+                    class="team-create-form"
+                >
+
+                    <div class="form-field">
+
+                        <label>
+                            Ονομασία Ομάδας *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            required
+                            placeholder="π.χ. Ομάδα Μετρήσεων 3"
+                        >
+
+                    </div>
+
+
+                    <div class="form-field">
+
+                        <label>
+                            Περιγραφή
+                        </label>
+
+                        <textarea
+                            name="description"
+                            rows="4"
+                            placeholder="Προαιρετική περιγραφή"
+                        ></textarea>
+
+                    </div>
+
+
+                    <button
+                        class="primary-button team-submit-button"
+                        type="submit"
+                    >
+                        Προσθήκη Ομάδας
+                    </button>
+
+                </form>}
+
+            </section>
+
+
+            <section class="team-list-card">
+
+                <div class="team-card-header team-list-header">
+
+                    <div>
+
+                        <span class="form-section-kicker"></span>
+
+                        <h2>
+                            Καταχωρισμένες Ομάδες
+                        </h2>
+
+                        <p>
+                            Λίστα διαθέσιμων Ομάδων Μετρήσεων
+                        </p>
+
+                    </div>
+
+
+                    @if (truth(data.teams)) {
+
+                        <div class="team-count-badge">
+                            {{ length(data.teams) }}
+                        </div>
+
+                    }
+
+                </div>
+
+
+                @if (truth(data.teams)) {
+
+
+                    <div class="team-list">
+
+
+                        @for (team of data.teams; track $index) {
+
+
+                            <article class="team-list-item">
+
+
+                                <div class="team-main-info">
+
+                                    <div class="team-icon-box">
+                                        {{ upper(team["name"]?.slice(0, 1)) }}
+                                    </div>
+
+
+                                    <div>
+
+                                        <h3>
+                                            {{ team["name"] }}
+                                        </h3>
+
+                                        <p>
+                                            {{ team["description"] || "Χωρίς περιγραφή" }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="team-item-actions">
+
+                                    @if (truth(team["active"] == 1)) {
+
+                                        <span class="status available">
+                                            Ενεργή
+                                        </span>
+
+                                    } @else {
+
+                                        <span class="status neutral-status">
+                                            Ανενεργή
+                                        </span>
+
+                                    }
+
+                                    <button
+                                        class="team-edit-button"
+                                        type="button"
+                                        (click)="toggleEditor('team-edit-' + team['id'])"
+                                    >
+                                        Επεξεργασία
+                                    </button>
+
+
+                                    @if (truth(user && user["role"] == "ADMIN")) {<form appAction
+                                        method="post"
+                                        action="/teams/{{ team['id'] }}/delete"
+                                        data-confirm-message="Να διαγραφεί η ομάδα;"
+                                    >
+
+                                        <button
+                                            class="team-delete-button"
+                                            type="submit"
+                                        >
+                                            Διαγραφή
+                                        </button>
+
+                                    </form>}
+
+                                </div>
+
+
+                                @if (truth(user && user["role"] == "ADMIN")) {<form appAction
+                                    id="team-edit-{{ team['id'] }}"
+                                    method="post"
+                                    action="/teams/{{ team['id'] }}/edit"
+                                    class="team-inline-edit"
+                                    [style.display]="openEditors.has('team-edit-' + team['id']) ? 'grid' : 'none'"
+                                >
+
+                                    <div class="form-field">
+
+                                        <label>
+                                            Ονομασία Ομάδας
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value="{{ team['name'] }}"
+                                            required
+                                        >
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label>
+                                            Περιγραφή
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="description"
+                                            value="{{ team['description'] || '' }}"
+                                        >
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label>
+                                            Κατάσταση
+                                        </label>
+
+                                        <select name="active">
+
+                                            <option
+                                                value="1"
+                                                [selected]="truth(team[&quot;active&quot;] == 1)"
+                                            >
+                                                Ενεργή
+                                            </option>
+
+                                            <option
+                                                value="0"
+                                                [selected]="truth(team[&quot;active&quot;] == 0)"
+                                            >
+                                                Ανενεργή
+                                            </option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <div class="team-inline-edit-actions">
+
+                                        <button
+                                            class="primary-button"
+                                            type="submit"
+                                        >
+                                            Αποθήκευση
+                                        </button>
+
+                                        <button
+                                            class="secondary-button"
+                                            type="button"
+                                            (click)="toggleEditor('team-edit-' + team['id'])"
+                                        >
+                                            Ακύρωση
+                                        </button>
+
+                                    </div>
+
+                                </form>}
+
+
+                            </article>
+
+
+                        }
+
+
+                    </div>
+
+
+                } @else {
+
+
+                    <div class="team-empty-state">
+
+                        <div class="team-empty-icon">
+                            +
+                        </div>
+
+                        <h3>
+                            Δεν υπάρχουν καταχωρισμένες ομάδες
+                        </h3>
+
+                        <p>
+                            Δημιουργήστε την πρώτη Ομάδα Μετρήσεων από τη φόρμα αριστερά.
+                        </p>
+
+                    </div>
+
+
+                }
+
+            </section>
+
+
+        </section>
+        }
+
+
+
+                @if (truth(["vehicles","headquarters","stations"].includes(data.resource_section))) {
+<section class="team-assets-grid">
+
+                        @if (truth(data.resource_section == "vehicles")) {
+<section class="team-create-card team-assets-card">
+
+                <div class="team-card-header">
+
+                    <div>
+
+                        <span class="form-section-kicker"></span>
+
+                        <h2>
+                            Οχήματα Αποστολών
+                        </h2>
+
+                        <p>
+                            Μοντέλο και πινακίδα για τις εκτός έδρας αποστολές
+                        </p>
+
+                    </div>
+
+                </div>
+
+                @if (truth(user && user["role"] == "ADMIN")) {<form appAction
+                    method="post"
+                    action="/teams/vehicles/new"
+                    class="team-asset-create-form"
+                >
+
+                    <div class="form-field">
+
+                        <label>
+                            Μοντέλο *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="model"
+                            placeholder="π.χ. Peugeot Partner"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label>
+                            Πινακίδα *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="license_plate"
+                            placeholder="π.χ. ΙΚΧ-1234"
+                            required
+                        >
+
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                    >
+                        Προσθήκη Οχήματος
+                    </button>
+
+                </form>}
+
+                @if (truth(data.vehicles)) {
+
+                    <div class="team-assets-list">
+
+                        @for (vehicle of data.vehicles; track $index) {
+
+                            <div class="team-asset-row">
+
+                                <div>
+
+                                    <strong>
+                                        {{ vehicle["model"] }}
+                                    </strong>
+
+                                    <span>
+                                        {{ vehicle["license_plate"] }}
+                                    </span>
+
+                                </div>
+
+                                @if (truth(user && user["role"] == "ADMIN")) {<form appAction
+                                    method="post"
+                                    action="/teams/vehicles/{{ vehicle['id'] }}/delete"
+                                    data-confirm-message="Να διαγραφεί το όχημα;"
+                                >
+
+                                    <button
+                                        class="team-delete-button"
+                                        type="submit"
+                                    >
+                                        Διαγραφή
+                                    </button>
+
+                                </form>}
+
+                            </div>
+
+                        }
+
+                    </div>
+
+                } @else {
+
+                    <p class="team-assets-empty">
+                        Δεν έχουν καταχωριστεί οχήματα.
+                    </p>
+
+                }
+
+            </section>
+            }
+
+
+                        @if (truth(data.resource_section == "headquarters")) {
+<section class="team-create-card team-assets-card mission-geo-card">
+
+                <div class="team-card-header">
+                    <div>
+                        <span class="form-section-kicker">MISSION MAP</span>
+                        <h2>Έδρα</h2>
+                        <p>Σημείο εκκίνησης των αποστολών στον χάρτη</p>
+                    </div>
+                </div>
+
+                @if (truth(user && user["role"] == "ADMIN")) {<form appAction method="post" action="/settings/headquarters/edit" class="team-asset-create-form mission-geo-form">
+                    <div class="form-field">
+                        <label>Ονομασία Έδρας *</label>
+                        <input type="text" name="headquarters_name" required
+                               value="{{ data.headquarters['headquarters_name'] || 'Έδρα ΤΕΜ-ΘΗΣ' }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label>Διεύθυνση / Περιγραφή</label>
+                        <input type="text" name="headquarters_address"
+                               value="{{ data.headquarters['headquarters_address'] || '' }}"
+                               placeholder="π.χ. Αθήνα, Αττική">
+                    </div>
+
+                    <div class="mission-coordinate-grid">
+                        <div class="form-field">
+                            <label>Latitude</label>
+                            <input type="text" inputmode="decimal" name="headquarters_latitude"
+                                   value="{{ (data.headquarters['headquarters_latitude'] != null ? data.headquarters['headquarters_latitude'] : '') }}"
+                                   placeholder="37.9838">
+                        </div>
+                        <div class="form-field">
+                            <label>Longitude</label>
+                            <input type="text" inputmode="decimal" name="headquarters_longitude"
+                                   value="{{ (data.headquarters['headquarters_longitude'] != null ? data.headquarters['headquarters_longitude'] : '') }}"
+                                   placeholder="23.7275">
+                        </div>
+                    </div>
+
+                    <div class="mission-coordinate-note">
+                        Οι αρχικές συντεταγμένες είναι δοκιμαστικό σημείο αναφοράς στην Αθήνα. Μπορείτε να τις αλλάξετε οποιαδήποτε στιγμή.
+                    </div>
+
+                    <button class="primary-button" type="submit">Αποθήκευση Έδρας</button>
+                </form>}
+
+            </section>
+            }
+
+
+                        @if (truth(data.resource_section == "stations")) {
+<section class="team-create-card team-assets-card mission-geo-card mission-stations-card">
+                <div class="team-card-header">
+                    <div>
+                        <span class="form-section-kicker">ΣΤΑΘΜΟΙ ΠΑΡΑΓΩΓΗΣ</span>
+                        <h2>Μητρώο Σταθμών</h2>
+                        <p>Στοιχεία σταθμών παραγωγής, επιχειρησιακή κατάσταση και γεωγραφική απεικόνιση</p>
+                    </div>
+                    <div class="team-count-badge">{{ length(data.destinations) }}</div>
+                </div>
+
+                @if (truth(user && user["role"] == "ADMIN")) {<form appAction method="post" action="/teams/destinations/new"
+                      class="team-asset-create-form mission-geo-form station-master-form">
+                    <div class="station-form-grid">
+                        <div class="form-field"><label>Κωδικός Σταθμού</label><input type="text" name="station_code" placeholder="π.χ. PPC-063"></div>
+                        <div class="form-field station-name-field"><label>Σταθμός *</label><input type="text" name="name" required></div>
+                        <div class="form-field"><label>Κατηγορία</label><select name="category"><option value="">—</option><option>ΑΗΣ</option><option>ΘΗΣ</option><option>ΥΗΣ</option><option>ΑΣΠ</option><option>ΤΣΠ</option></select></div>
+                        <div class="form-field"><label>Πηγή Ενέργειας</label><select name="energy_source">
+                                <option value="">— Επιλέξτε —</option>
+                                <option>Λιγνίτης</option>
+                                <option>Φυσικό αέριο</option>
+                                <option>Πετρέλαιο</option>
+                                <option>Πετρέλαιο / diesel</option>
+                                <option>Πετρέλαιο / φυσικό αέριο</option>
+                                <option>Υδροηλεκτρικό</option>
+                            </select></div>
+                        <div class="form-field"><label>Περιοχή / Σύστημα</label><input type="text" name="area_system"></div>
+                        <div class="form-field"><label>Διεύθυνση / Τοποθεσία</label><input type="text" name="address"></div>
+                        <div class="form-field"><label>Latitude (WGS84)</label><input type="text" inputmode="decimal" name="latitude"></div>
+                        <div class="form-field"><label>Longitude (WGS84)</label><input type="text" inputmode="decimal" name="longitude"></div>
+                        <div class="form-field station-wide-field"><label>Ακρίβεια Συντεταγμένων</label><input type="text" name="coordinate_accuracy"></div>
+                        <div class="form-field"><label>Επιχειρησιακή Κατάσταση</label><input type="text" name="operational_status"></div>
+                        <div class="form-field"><label>Χρήση στην Πλατφόρμα</label><select name="active"><option value="1" selected>Ενεργός</option><option value="0">Ανενεργός</option></select></div>
+                        <div class="form-field station-wide-field"><label>Παρατηρήσεις</label><textarea name="notes" rows="3"></textarea></div>
+                        <label class="station-verified-switch station-wide-field station-map-switch">
+                            <input type="checkbox" name="show_on_map" value="1" checked>
+                            <span>
+                                <strong>Εμφάνιση στον Interactive Χάρτη</strong>
+                                <small>Απενεργοποιήστε το για να παραμείνει ο σταθμός στη βάση χωρίς να εμφανίζεται κουκίδα στο Dashboard.</small>
+                            </span>
+                        </label>
+                        <label class="station-verified-switch station-wide-field">
+                            <input type="checkbox" name="is_location_verified" value="1">
+                            <span><strong>Επαληθευμένη Θέση</strong><small>Η γεωγραφική θέση έχει ελεγχθεί και θεωρείται επιβεβαιωμένη.</small></span>
+                        </label>
+                    </div>
+                    <button class="primary-button" type="submit">Προσθήκη Σταθμού</button>
+                </form>}
+
+                @if (truth(data.destinations)) {
+                    <div class="station-master-list">
+                        @for (destination of data.destinations; track $index) {
+                            <article class="station-master-card">
+                                <div class="station-master-card-main">
+                                    <div class="station-master-title-row">
+                                        <div>
+                                            <span class="station-code-badge">{{ destination['station_code'] || 'Χωρίς ID' }}</span>
+                                            @if (truth(destination['category'])) {<span class="station-category-badge">{{ destination['category'] }}</span>}
+                                        </div>
+                                        <div class="station-master-statuses">
+                                            @if (truth(destination['latitude'] == null || destination['longitude'] == null)) {
+                                                <span class="station-no-pin">Χωρίς pin</span>
+                                            } @else if (truth(destination['show_on_map'] == 0)) {
+                                                <span class="station-map-hidden">Κρυφό από χάρτη</span>
+                                            } @else {
+                                                <span class="station-map-ready">● Στον χάρτη</span>
+                                            }
+                                            @if (truth(destination['is_location_verified'] == 1)) {
+                                                <span class="station-verified">✓ Επαληθευμένη</span>
+                                            } @else {
+                                                <span class="station-provisional">Υπό επαλήθευση</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <h3>{{ destination['name'] }}</h3>
+                                    <div class="station-master-meta">
+                                        @if (truth(destination['energy_source'])) {<span><b>Ενέργεια:</b> {{ destination['energy_source'] }}</span>}
+                                        @if (truth(destination['area_system'])) {<span><b>Περιοχή:</b> {{ destination['area_system'] }}</span>}
+                                        @if (truth(destination['operational_status'])) {<span><b>Κατάσταση:</b> {{ destination['operational_status'] }}</span>}
+                                    </div>
+                                    @if (truth(destination['latitude'] != null && destination['longitude'] != null)) {
+                                        <div class="station-coordinate-line">{{ coordinate(destination['latitude']) }}, {{ coordinate(destination['longitude']) }}</div>
+                                    }
+                                    @if (truth(destination['coordinate_accuracy'])) {<p class="station-accuracy-text">{{ destination['coordinate_accuracy'] }}</p>}
+                                </div>
+                                <div class="mission-station-actions">
+                                    @if (truth(user && user["role"] == "ADMIN")) {<button class="secondary-button compact-button" type="button" (click)="toggleEditor('destination-edit-' + destination['id'])">Επεξεργασία</button>}
+                                    @if (truth(user && user["role"] == "ADMIN")) {<form appAction method="post" action="/teams/destinations/{{ destination['id'] }}/delete" data-confirm-message="Να διαγραφεί ο σταθμός;">
+                                        <button class="team-delete-button" type="submit">Διαγραφή</button>
+                                    </form>}
+                                </div>
+                            </article>
+
+                            @if (truth(user && user["role"] == "ADMIN")) {<form appAction id="destination-edit-{{ destination['id'] }}" method="post"
+                                  action="/teams/destinations/{{ destination['id'] }}/edit"
+                                  class="mission-destination-edit-form station-edit-form" [style.display]="openEditors.has('destination-edit-' + destination['id']) ? 'grid' : 'none'">
+                                <div class="station-form-grid">
+                                    <div class="form-field"><label>Κωδικός Σταθμού</label><input type="text" name="station_code" value="{{ destination['station_code'] || '' }}"></div>
+                                    <div class="form-field station-name-field"><label>Σταθμός *</label><input type="text" name="name" value="{{ destination['name'] }}" required></div>
+                                    <div class="form-field"><label>Κατηγορία</label><select name="category"><option value="">—</option>@for (cat of ['ΑΗΣ','ΘΗΣ','ΥΗΣ','ΑΣΠ','ΤΣΠ']; track $index) {<option value="{{ cat }}" [selected]="truth(destination['category'] == cat)">{{ cat }}</option>}</select></div>
+                                    <div class="form-field"><label>Πηγή Ενέργειας</label><select name="energy_source">
+                                            <option value="">— Επιλέξτε —</option>
+                                            @for (source of ['Λιγνίτης','Φυσικό αέριο','Πετρέλαιο','Πετρέλαιο / diesel','Πετρέλαιο / φυσικό αέριο','Υδροηλεκτρικό']; track $index) {
+                                                <option value="{{ source }}" [selected]="truth(destination['energy_source'] == source)">{{ source }}</option>
+                                            }
+                                            @if (truth(destination['energy_source'] && !['Λιγνίτης','Φυσικό αέριο','Πετρέλαιο','Πετρέλαιο / diesel','Πετρέλαιο / φυσικό αέριο','Υδροηλεκτρικό'].includes(destination['energy_source']))) {
+                                                <option value="{{ destination['energy_source'] }}" selected>{{ destination['energy_source'] }}</option>
+                                            }
+                                        </select></div>
+                                    <div class="form-field"><label>Περιοχή / Σύστημα</label><input type="text" name="area_system" value="{{ destination['area_system'] || '' }}"></div>
+                                    <div class="form-field"><label>Διεύθυνση / Τοποθεσία</label><input type="text" name="address" value="{{ destination['address'] || '' }}"></div>
+                                    <div class="form-field"><label>Latitude (WGS84)</label><input type="text" inputmode="decimal" name="latitude" value="{{ (destination['latitude'] != null ? destination['latitude'] : '') }}"></div>
+                                    <div class="form-field"><label>Longitude (WGS84)</label><input type="text" inputmode="decimal" name="longitude" value="{{ (destination['longitude'] != null ? destination['longitude'] : '') }}"></div>
+                                    <div class="form-field station-wide-field"><label>Ακρίβεια Συντεταγμένων</label><input type="text" name="coordinate_accuracy" value="{{ destination['coordinate_accuracy'] || '' }}"></div>
+                                    <div class="form-field"><label>Επιχειρησιακή Κατάσταση</label><input type="text" name="operational_status" value="{{ destination['operational_status'] || '' }}"></div>
+                                    <div class="form-field"><label>Χρήση στην Πλατφόρμα</label><select name="active"><option value="1" [selected]="truth(destination['active'] == 1)">Ενεργός</option><option value="0" [selected]="truth(destination['active'] == 0)">Ανενεργός</option></select></div>
+                                    <div class="form-field station-wide-field"><label>Παρατηρήσεις</label><textarea name="notes" rows="3">{{ destination['notes'] || '' }}</textarea></div>
+                                    <label class="station-verified-switch station-wide-field station-map-switch">
+                                        <input type="checkbox" name="show_on_map" value="1" [checked]="truth(destination['show_on_map'] != 0)">
+                                        <span>
+                                            <strong>Εμφάνιση στον Interactive Χάρτη</strong>
+                                            <small>Η κουκίδα του σταθμού εμφανίζεται μόνο όταν υπάρχουν συντεταγμένες και η επιλογή είναι ενεργή.</small>
+                                        </span>
+                                    </label>
+                                    <label class="station-verified-switch station-wide-field"><input type="checkbox" name="is_location_verified" value="1" [checked]="truth(destination['is_location_verified'] == 1)"><span><strong>Επαληθευμένη Θέση</strong><small>Η γεωγραφική θέση έχει ελεγχθεί.</small></span></label>
+                                </div>
+                                <div class="mission-edit-actions">
+                                    <button class="primary-button" type="submit">Αποθήκευση</button>
+                                    @if (truth(user && user["role"] == "ADMIN")) {<button class="secondary-button" type="button" (click)="toggleEditor('destination-edit-' + destination['id'])">Ακύρωση</button>}
+                                </div>
+                            </form>}
+                        }
+                    </div>
+                } @else {
+                    <p class="team-assets-empty">Δεν έχουν καταχωριστεί σταθμοί.</p>
+                }
+            </section>
+            }
+
+        </section>
+        }
+
+    </main>
+
+

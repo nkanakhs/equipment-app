@@ -1,0 +1,602 @@
+<main class="main-content">
+
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+                    {{ data.selected_mission["destination"] }}
+                </h1>
+
+                <p>
+                    Χρέωση σε Ομάδα Μετρήσεων
+                </p>
+
+            </div>
+
+
+            <div class="mission-detail-top-actions">
+
+                <a
+                    class="secondary-button"
+                    [routerLink]="link('/history/missions')"
+                >
+                    ← Επιστροφή στο Ιστορικό
+                </a>
+
+                <form appAction
+                    method="post"
+                    action="/missions/{{ data.selected_mission['id'] }}/delete"
+                    data-confirm-message="Να διαγραφεί οριστικά αυτή η αποστολή; Η ενέργεια δεν αναιρείται."
+                >
+                    <button
+                        class="danger-button mission-delete-button"
+                        type="submit"
+                    >
+                        Διαγραφή Αποστολής
+                    </button>
+                </form>
+
+            </div>
+
+        </header>
+
+
+        <section class="panel mission-detail-page-panel">
+
+
+            <div class="mission-detail-header">
+
+                <div>
+
+                    <div class="mission-title-row">
+
+                        <span class="mission-code">
+                            {{ data.selected_mission["mission_code"] }}
+                        </span>
+
+                        <span class="mission-status mission-status-{{ data.selected_mission['status'] }}">
+                            {{ data.selected_mission["status"] }}
+                        </span>
+
+                    </div>
+
+                    <h2>
+                        {{ data.selected_mission["destination"] }}
+                    </h2>
+
+                    <p>
+                        {{ data.selected_mission["team_name"] }}
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="mission-summary-grid">
+
+                <div>
+                    <span>Αναχώρηση</span>
+                    <strong>{{ date(data.selected_mission["departure_date"]) }}</strong>
+                </div>
+
+                <div>
+                    <span>Όχημα</span>
+                    <strong>{{ data.selected_mission["vehicle"] || "—" }}</strong>
+                </div>
+
+                <div>
+                    <span>Πινακίδα</span>
+                    <strong>{{ data.selected_mission["license_plate"] || "—" }}</strong>
+                </div>
+
+            </div>
+
+
+            @if (truth(data.selected_mission["notes"])) {
+
+                <div class="mission-notes-box">
+                    {{ data.selected_mission["notes"] }}
+                </div>
+
+            }
+
+
+            @if (truth(["Προετοιμασία", "Ενεργή"].includes(data.selected_mission["status"]))) {
+
+                <div class="mission-builder">
+
+                    <div class="mission-builder-heading">
+
+                        <div>
+
+                            <h3>
+                                Προσθήκη Εξοπλισμού
+                            </h3>
+
+                            <p>
+                                Αναζητήστε υλικά, επιλέξτε όσα θέλετε και προσθέστε τα όλα μαζί στην αποστολή
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="mission-picking-loader">
+                        <div class="mission-picking-loader-header">
+                            <div>
+                                <span class="form-section-kicker">PICKING LIST</span>
+                                <h3>Φόρτωση από Picking List</h3>
+                                <p>Επιλέξτε μια προετοιμασμένη λίστα και φορτώστε όλα τα διαθέσιμα υλικά απευθείας στην αποστολή.</p>
+                            </div>
+                        </div>
+
+                        <form appQueryForm class="mission-picking-selector" method="get" action="/missions/{{ data.selected_mission['id'] }}">
+                            <select name="picking_list_id" required>
+                                <option value="">Επιλέξτε Picking List</option>
+                                @for (pl of data.picking_lists; track $index) {
+                                    <option value="{{ pl['id'] }}" [selected]="truth(data.picking_list_id == pl['id'])">
+                                        {{ pl['list_code'] }} — {{ pl['title'] }} ({{ pl['item_count'] }})
+                                    </option>
+                                }
+                            </select>
+                            <button class="secondary-button" type="submit">Έλεγχος Λίστας</button>
+                        </form>
+
+                        @if (truth(data.selected_picking_list)) {
+                            <div class="mission-picking-summary">
+                                <div>
+                                    <strong>{{ data.selected_picking_list['list_code'] }} — {{ data.selected_picking_list['title'] }}</strong>
+                                    <span>{{ data.selected_picking_list['destination'] || '—' }} · {{ length(data.mission_picking_items) }} υλικά</span>
+                                </div>
+                                <a class="secondary-button compact-button" [routerLink]="link('/picking-lists?list_id=' + (data.selected_picking_list['id']))">
+                                    Άνοιγμα Picking List
+                                </a>
+                            </div>
+
+                            <div class="mission-picking-items">
+                                
+                                @for (e of data.mission_picking_items; track $index) {
+                                    
+
+                                    <div [class]="'mission-picking-row ' + (truth(e['status'] != 'Διαθέσιμο') ? 'blocked' : '')">
+                                        <div class="mission-picking-row-main">
+                                            <strong>{{ e['code'] }} — {{ e['description'] }}</strong>
+                                            <span>{{ e['manufacturer'] || '' }} {{ e['model'] || '' }}</span>
+                                        </div>
+
+                                        <span [class]="'status ' + (truth(e['status']=='Διαθέσιμο') ? 'available' : 'usage')">
+                                            {{ e['status'] }}
+                                        </span>
+
+                                        @if (truth(e['status'] != 'Διαθέσιμο' && e['available_alternative_id'])) {
+                                            <form appAction method="post"
+                                                  action="/missions/{{ data.selected_mission['id'] }}/picking-list/{{ data.selected_picking_list['id'] }}/replace/{{ e['picking_item_id'] }}/{{ e['available_alternative_id'] }}">
+                                                <button class="secondary-button compact-button" type="submit">
+                                                    Χρήση {{ e['available_alternative_code'] }}
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            @if (truth(blockedCount > 0)) {
+                                <div class="picking-checkout-warning">
+                                    {{ blockedCount }} υλικά δεν είναι διαθέσιμα.
+                                    @if (truth(hasAttribute(data.mission_picking_items, 'available_alternative_id'))) {
+                                        Χρησιμοποιήστε διαθέσιμη εναλλακτική όπου εμφανίζεται.
+                                    }
+                                </div>
+                            }
+
+                            <form appAction method="post"
+                                  action="/missions/{{ data.selected_mission['id'] }}/picking-list/{{ data.selected_picking_list['id'] }}/load"
+                                  class="mission-picking-load-form"
+                                  data-confirm-message="Να φορτωθούν τα υλικά αυτής της Picking List στην αποστολή;">
+                                <button class="primary-button"
+                                        type="submit"
+                                        [disabled]="truth(blockedCount > 0)" title="Υπάρχουν μη διαθέσιμα υλικά">
+                                    Φόρτωση στην Αποστολή
+                                </button>
+                            </form>
+                        }
+                    </div>
+
+                    <form appQueryForm
+                        class="mission-search-form"
+                        method="get"
+                        action="/missions/{{ data.selected_mission['id'] }}"
+                    >
+
+                        <input
+                            type="search"
+                            name="mission_q"
+                            value="{{ data.mission_q }}"
+                            placeholder="Περιγραφή, κατασκευαστής, μοντέλο, serial, κωδικός ΤΕΜ..."
+                        >
+
+                        <button
+                            class="secondary-button"
+                            type="submit"
+                        >
+                            Αναζήτηση
+                        </button>
+
+                    </form>
+
+
+                    @if (truth(data.mission_q)) {
+
+                        <div class="mission-search-results">
+
+                            @if (truth(data.mission_available_equipment)) {
+
+                                <form appAction
+                                    method="post"
+                                    action="/missions/{{ data.selected_mission['id'] }}/items/add-bulk"
+                                    class="mission-bulk-form"
+                                    id="missionBulkAddForm"
+                                >
+
+                                    <div class="mission-bulk-toolbar">
+
+                                        <label class="mission-select-all">
+
+                                            <input
+                                                type="checkbox"
+                                                id="missionSelectAll"
+                                                [checked]="equipmentCount > 0 && selectedEquipment().size === equipmentCount"
+                                                [indeterminate]="selectedEquipment().size > 0 && selectedEquipment().size < equipmentCount"
+                                                (change)="selectAllEquipment($any($event.target).checked)"
+                                            >
+
+                                            <span>
+                                                Επιλογή όλων
+                                            </span>
+
+                                        </label>
+
+                                        <span
+                                            class="mission-selected-count"
+                                            id="missionSelectedCount"
+                                        >
+                                            {{ selectedEquipment().size }} {{ selectedEquipment().size === 1 ? "επιλεγμένο" : "επιλεγμένα" }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="mission-bulk-list">
+
+                                        @for (item of data.mission_available_equipment; track $index) {
+
+                                            <label class="mission-bulk-item">
+
+                                                <input
+                                                    class="mission-equipment-checkbox"
+                                                    type="checkbox"
+                                                    name="equipment_ids"
+                                                    value="{{ item['id'] }}"
+                                                    [checked]="selectedEquipment().has(item['id'])"
+                                                    (change)="selectEquipment(item['id'], $any($event.target).checked)"
+                                                >
+
+                                                <span class="mission-bulk-checkmark"></span>
+
+                                                <span class="mission-bulk-item-info">
+
+                                                    <strong>
+                                                        {{ item["description"] }}
+                                                    </strong>
+
+                                                    <span>
+                                                        {{ item["manufacturer"] || "" }}
+                                                        {{ item["model"] || "" }}
+
+                                                        @if (truth(item["serial_number"])) {
+                                                            · S/N {{ item["serial_number"] }}
+                                                        }
+
+                                                        @if (truth(item["tem_internal_code"])) {
+                                                            · {{ item["tem_internal_code"] }}
+                                                        }
+                                                    </span>
+
+                                                </span>
+
+                                            </label>
+
+                                        }
+
+                                    </div>
+
+
+                                    <div class="mission-bulk-actions">
+
+                                        <button
+                                            class="primary-button"
+                                            type="submit"
+                                            id="missionBulkAddButton"
+                                            [disabled]="!selectedEquipment().size"
+                                        >
+                                            Προσθήκη Επιλεγμένων
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            } @else {
+
+                                <p class="mission-small-empty">
+                                    Δεν βρέθηκε διαθέσιμος εξοπλισμός.
+                                </p>
+
+                            }
+
+                        </div>
+
+                    }
+
+                </div>
+
+            }
+
+
+            <div class="mission-equipment-section">
+
+                <div class="mission-equipment-header">
+
+                    <div>
+
+                        <h3>
+                            Λίστα Εξοπλισμού
+                        </h3>
+
+                        <p>
+                            {{ length(data.mission_items) }} αντικείμενα
+                        </p>
+
+                    </div>
+
+
+                    @if (truth(data.selected_mission["status"] == "Προετοιμασία" && data.mission_items)) {
+
+                        <form appAction
+                            method="post"
+                            action="/missions/{{ data.selected_mission['id'] }}/start"
+                            data-confirm-message="Να ξεκινήσει η αποστολή; Όλος ο εξοπλισμός της λίστας θα χρεωθεί ως Σε Αποστολή."
+                        >
+
+                            <button
+                                class="primary-button"
+                                type="submit"
+                            >
+                                Έναρξη Αποστολής
+                            </button>
+
+                        </form>
+
+                    }
+
+                </div>
+
+
+                @if (truth(data.mission_items)) {
+
+                    <div class="mission-equipment-photo-list">
+
+                        @for (item of data.mission_items; track $index) {
+
+                            <div class="mission-equipment-photo-card">
+
+
+                                <div class="mission-equipment-photo-wrap">
+
+                                    @if (truth(item["equipment_photo"])) {
+
+                                        <img
+                                            src="/uploads/equipment/{{ item['equipment_photo'] }}"
+                                            alt="{{ item['description'] }}"
+                                            class="mission-equipment-photo"
+                                        >
+
+                                    } @else {
+
+                                        <div class="mission-equipment-photo-placeholder">
+                                            Χωρίς φωτογραφία
+                                        </div>
+
+                                    }
+
+                                </div>
+
+
+                                <div class="mission-equipment-main">
+
+                                    <strong>
+                                        {{ item["description"] }}
+                                    </strong>
+
+                                    <span>
+                                        {{ item["manufacturer"] || "" }}
+                                        {{ item["model"] || "" }}
+                                    </span>
+
+                                    <small>
+                                        S/N:
+                                        {{ item["serial_number"] || "—" }}
+                                        ·
+                                        Κωδ. ΤΕΜ:
+                                        {{ item["tem_internal_code"] || "—" }}
+                                    </small>
+
+                                </div>
+
+
+                                <div class="mission-equipment-state">
+
+                                    @if (truth(item["status"] == "Προετοιμασία")) {
+
+                                        <span class="mission-item-pill draft">
+                                            Στη λίστα
+                                        </span>
+
+                                    } @else if (truth(item["status"] == "Σε Αποστολή")) {
+
+                                        <span class="mission-item-pill away">
+                                            Σε Αποστολή
+                                        </span>
+
+                                    } @else {
+
+                                        <span class="mission-item-pill returned">
+                                            Επιστράφηκε
+                                        </span>
+
+                                    }
+
+                                </div>
+
+
+                                <div class="mission-equipment-action">
+
+                                    @if (truth(data.selected_mission["status"] == "Προετοιμασία")) {
+
+                                        <form appAction
+                                            method="post"
+                                            action="/missions/{{ data.selected_mission['id'] }}/items/{{ item['id'] }}/remove"
+                                            data-confirm-message="Να αφαιρεθεί αυτός ο εξοπλισμός από τη λίστα της αποστολής;"
+                                        >
+
+                                            <button
+                                                class="mission-row-button danger"
+                                                type="submit"
+                                            >
+                                                Αφαίρεση
+                                            </button>
+
+                                        </form>
+
+                                    } @else if (truth(item["status"] == "Σε Αποστολή")) {
+
+                                        <form appAction
+                                            class="mission-item-return-form"
+                                            method="post"
+                                            action="/missions/{{ data.selected_mission['id'] }}/items/{{ item['id'] }}/return"
+                                            data-confirm-message="Να ξεχρεωθεί αυτό το υλικό και να επιστρέψει στα ράφια;"
+                                        >
+
+                                            <input
+                                                class="today-date" [value]="today"
+                                                type="date"
+                                                name="return_date"
+                                                required
+                                            >
+
+                                            <input
+                                                type="text"
+                                                name="return_notes"
+                                                placeholder="Παρατήρηση (προαιρετικά)"
+                                            >
+
+                                            <button
+                                                class="mission-row-button"
+                                                type="submit"
+                                            >
+                                                Επιστροφή στα Ράφια
+                                            </button>
+
+                                        </form>
+
+                                    } @else {
+
+                                        <span class="mission-return-date">
+                                            {{ (item["returned_at"] ? date(item["returned_at"]) : "") }}
+                                        </span>
+
+                                    }
+
+                                </div>
+
+
+                            </div>
+
+                        }
+
+                    </div>
+
+                } @else {
+
+                    <div class="mission-empty-state">
+                        Δεν έχει προστεθεί ακόμη εξοπλισμός στην αποστολή.
+                    </div>
+
+                }
+
+            </div>
+
+
+            @if (truth(data.selected_mission["status"] == "Ενεργή")) {
+
+                <div class="mission-return-all-box">
+
+                    <div>
+
+                        <strong>
+                            Μαζική Επιστροφή
+                        </strong>
+
+                        <span>
+                            Ξεχρέωση όλων των υλικών που παραμένουν σε αποστολή
+                        </span>
+
+                    </div>
+
+
+                    <form appAction
+                        class="mission-return-all-form"
+                        method="post"
+                        action="/missions/{{ data.selected_mission['id'] }}/return-all"
+                        data-confirm-message="Να επιστραφούν ΟΛΑ τα υπόλοιπα υλικά της αποστολής στα ράφια;"
+                    >
+
+                        <input
+                            class="today-date" [value]="today"
+                            type="date"
+                            name="return_date"
+                            required
+                        >
+
+                        <input
+                            type="text"
+                            name="return_notes"
+                            placeholder="Κοινή παρατήρηση (προαιρετικά)"
+                        >
+
+                        <button
+                            class="primary-button"
+                            type="submit"
+                        >
+                            Επιστροφή Όλων
+                        </button>
+
+                    </form>
+
+                </div>
+
+            }
+
+
+        </section>
+
+
+    </main>
+
+
+

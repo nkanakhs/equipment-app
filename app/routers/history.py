@@ -1,17 +1,16 @@
-from fastapi import APIRouter
-from fastapi.responses import HTMLResponse
+from flask import Blueprint
+from app.routers import add_route
 from app.services import history as handlers
 
-router = APIRouter()
+router = Blueprint('history', __name__)
 
-router.add_api_route("/history/export-selected", handlers.export_selected_history, methods=["POST"])
-router.add_api_route("/history", handlers.history_redirect, methods=["GET"])
-router.add_api_route(
-    "/history/missions", handlers.mission_history_page, methods=["GET"], response_class=HTMLResponse
+add_route(router, "/history/export-selected", handlers.export_selected_history, methods=["POST"])
+add_route(router, "/history", handlers.history_redirect, methods=["GET"])
+add_route(
+    router, "/history/missions", handlers.mission_history_page, methods=["GET"]
 )
-router.add_api_route(
-    "/history/individual",
+add_route(
+    router, "/history/individual",
     handlers.individual_history_page,
     methods=["GET"],
-    response_class=HTMLResponse,
 )

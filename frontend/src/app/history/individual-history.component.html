@@ -1,0 +1,423 @@
+<main [class.history-export-mode]="exportMode()" class="main-content history-page">
+
+        <header class="topbar history-topbar">
+
+            <div>
+
+                <div class="breadcrumb">
+                    Βιβλιοθήκη Εξοπλισμού / Ιστορικό Κινήσεων
+                </div>
+
+                <h1>
+                    Μεμονωμένες Χρεώσεις
+                </h1>
+
+                <p>
+                    Ιστορικό χρεώσεων και επιστροφών μεμονωμένου εξοπλισμού
+                </p>
+
+            </div>
+
+            <div class="topbar-actions">
+
+                <a
+                    class="secondary-button"
+                    [routerLink]="link('/checkout-return')"
+                >
+                    Χρέωση / Επιστροφή
+                </a>
+
+                <button
+                    class="primary-button"
+                    type="button"
+                    id="historyExportToggle"
+                    (click)="toggleExport()"
+                >{{ exportMode() ? "Κλείσιμο Export" : "Export" }}</button>
+
+            </div>
+
+        </header>
+
+        <nav class="history-section-tabs">
+
+            <a
+                class="history-section-tab"
+                [routerLink]="link('/history/missions')"
+            >
+                Εκτός Έδρας Χρεώσεις
+            </a>
+
+            <a
+                class="history-section-tab active"
+                [routerLink]="link('/history/individual')"
+            >
+                Μεμονωμένες Χρεώσεις
+            </a>
+
+        </nav>
+
+        <section class="panel history-filter-panel">
+
+            <form appQueryForm
+                class="history-filter-form history-filter-form-individual"
+                method="get"
+                action="/history/individual"
+            >
+
+                <div class="history-filter-field">
+
+                    <label for="historyYear">
+                        Χρονολογικό Έτος
+                    </label>
+
+                    <select
+                        id="historyYear"
+                        name="year"
+                    >
+
+                        <option value="">
+                            Όλα τα Έτη
+                        </option>
+
+                        @for (item of data.years; track $index) {
+
+                            <option
+                                value="{{ item['year_value'] }}"
+                                [selected]="truth(data.selected_year == item['year_value'])"
+                            >
+                                {{ item["year_value"] }}
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="history-filter-actions">
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                    >
+                        Εφαρμογή
+                    </button>
+
+                    <a
+                        class="secondary-button"
+                        [routerLink]="link('/history/individual')"
+                    >
+                        Καθαρισμός
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+        @if (truth(data.selected_year)) {
+            <div class="active-filter-strip">
+                <strong>Ενεργό φίλτρο:</strong>
+                <span class="active-filter-chip">{{ data.selected_year }}</span>
+                <a class="active-filter-clear" [routerLink]="link('/history/individual')">Καθαρισμός</a>
+            </div>
+        }
+
+        <form id="historyExportForm" method="post" action="/api/app/history/export-selected" data-native-download></form>
+
+            <section class="panel history-table-panel">
+
+                <div class="panel-header history-uniform-header">
+
+                    <div>
+
+                        <h2>
+                            Κινήσεις Εξοπλισμού
+                        </h2>
+
+                        <p>
+                            {{ data.total_count }} εγγραφές με τα επιλεγμένα φίλτρα
+                        </p>
+
+                    </div>
+
+                    <div class="mission-history-count">
+                        {{ data.total_count }} χρεώσεις
+                    </div>
+
+                </div>
+
+                @if (truth(data.history)) {
+
+                    <div class="table-container history-table-container">
+
+                        <table class="history-table individual-history-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th class="history-export-column">
+                                        Επιλογή
+                                    </th>
+
+                                    <th>
+                                        Εξοπλισμός
+                                    </th>
+
+                                    <th>
+                                        Αρ. Μητρώου ΔΕΗ
+                                    </th>
+
+                                    <th>
+                                        Ομάδα Μετρήσεων
+                                    </th>
+
+                                    <th>
+                                        Ημ/νία Χρέωσης
+                                    </th>
+
+                                    <th>
+                                        Ημ/νία Επιστροφής
+                                    </th>
+
+                                    <th>
+                                        Κατάσταση
+                                    </th>
+
+                                    <th class="return-comment-col" title="Σχόλιο Επιστροφής">
+                                        Σχόλιο
+                                    </th>
+
+                                    <th>
+                                        Ενέργεια
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @for (loan of data.history; track $index) {
+
+                                    <tr class="history-row">
+
+                                        <td class="history-export-column">
+
+                                            <input
+                                                class="history-export-checkbox"
+                                                type="checkbox"
+                                                name="selected_items" form="historyExportForm"
+                                                value="loan:{{ loan['id'] }}"
+                                                [checked]="selected().has('loan:' + loan['id'])" (change)="selectExportItem('loan:' + loan['id'], $any($event.target).checked)"
+                                            >
+
+                                        </td>
+
+                                        <td>
+
+                                            <div class="history-equipment-cell">
+
+                                                <strong>
+                                                    {{ loan["description"] }}
+                                                </strong>
+
+                                                <span>
+                                                    {{ loan["manufacturer"] || "—" }}
+                                                    @if (truth(loan["model"])) {
+                                                        · {{ loan["model"] }}
+                                                    }
+                                                </span>
+
+                                            </div>
+
+                                        </td>
+
+                                        <td>
+                                            {{ loan["dei_registry_number"] || "—" }}
+                                        </td>
+
+                                        <td>
+                                            <strong class="history-team">
+                                                {{ loan["borrower_name"] || "—" }}
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            <span class="history-date">
+                                                {{ date(loan["checkout_date"]) }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="history-date">
+                                                {{ date(loan["return_date"]) }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+
+                                            @if (truth(loan["active"] == 1)) {
+
+                                                <span class="status usage">
+                                                    Σε Χρήση
+                                                </span>
+
+                                            } @else {
+
+                                                <span class="status returned-status">
+                                                    Επεστράφη
+                                                </span>
+
+                                            }
+
+                                        </td>
+                                        <td class="return-comment-action">
+                                            @if (truth(loan["return_notes"])) {
+                                                <button
+                                                    type="button"
+                                                    class="return-comment-button"
+                                                    attr.data-return-comment="{{ loan['return_notes'] }}"
+                                                    (click)="openReturnComment($event.currentTarget)"
+                                                    title="Προβολή σχολίου επιστροφής" aria-label="Προβολή σχολίου επιστροφής">
+                                                    <svg class="return-comment-eye" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path d="M12 5C6.5 5 2.2 9.2 1 12c1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7Zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4Zm0-2.2A2 2 0 1 0 12 10a2 2 0 0 0 0 4Z"/>
+                                                    </svg>
+                                                </button>
+                                            } @else {
+                                                <span class="return-comment-empty">—</span>
+                                            }
+                                        </td>
+
+
+
+                                        <td>
+
+                                            <form appAction
+                                                method="post"
+                                                action="/loans/{{ loan['id'] }}/delete"
+                                                data-confirm-message="Να διαγραφεί οριστικά αυτή η κίνηση από το ιστορικό;"
+                                            >
+
+                                                <button
+                                                    class="history-delete-button"
+                                                    type="submit"
+                                                >
+                                                    Διαγραφή
+                                                </button>
+
+                                            </form>
+
+                                        </td>
+
+                                    </tr>
+
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                } @else {
+
+                    <div class="history-empty-state">
+
+                        <h3>
+                            Δεν βρέθηκαν κινήσεις
+                        </h3>
+
+                        <p>
+                            Δεν υπάρχουν μεμονωμένες χρεώσεις για το επιλεγμένο έτος.
+                        </p>
+
+                    </div>
+
+                }
+
+            </section>
+            @if (truth(data.total_pages > 1)) {
+                <nav class="app-pagination history-pagination">
+                    <span class="app-pagination-summary">
+                        Σελίδα {{ data.page }} από {{ data.total_pages }} · {{ data.total_count }} εγγραφές
+                    </span>
+                    <div class="app-pagination-buttons">
+                        @if (truth(data.page > 1)) {
+                            <a class="secondary-button pagination-button"
+                               [routerLink]="link((pageUrl(data.page-1)))">← Προηγούμενη</a>
+                        }
+                        @for (page_number of pageNumbers(data.total_pages); track $index) {
+                            @if (truth(page_number == 1 || page_number == data.total_pages || (page_number >= data.page - 2 && page_number <= data.page + 2))) {
+                                <a [class]="'pagination-number ' + (truth(page_number == data.page) ? 'active' : '')"
+                                   [routerLink]="link((pageUrl(page_number)))">{{ page_number }}</a>
+                            } @else if (truth(page_number == data.page - 3 || page_number == data.page + 3)) {
+                                <span class="pagination-ellipsis">…</span>
+                            }
+                        }
+                        @if (truth(data.page < data.total_pages)) {
+                            <a class="secondary-button pagination-button"
+                               [routerLink]="link((pageUrl(data.page+1)))">Επόμενη →</a>
+                        }
+                    </div>
+                </nav>
+            }
+
+            <div
+                class="history-export-bar"
+                id="historyExportBar"
+                [style.display]="exportMode() ? 'flex' : 'none'"
+            >
+
+                <div>
+
+                    <strong id="historyExportCount">
+                        {{ selected().size }} {{ selected().size === 1 ? "επιλεγμένη" : "επιλεγμένες" }}
+                    </strong>
+
+                    <span>
+                        Επιλέξτε μία ή περισσότερες κινήσεις για εξαγωγή.
+                    </span>
+
+                </div>
+
+                <div class="history-export-actions">
+
+                    <button
+                        class="secondary-button"
+                        type="button"
+                        (click)="cancelExport()"
+                    >
+                        Ακύρωση
+                    </button>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                        id="historyExportSubmit" form="historyExportForm"
+                        [disabled]="!selected().size"
+                    >
+                        Εξαγωγή Επιλεγμένων
+                    </button>
+
+                </div>
+
+            </div>
+
+    </main>
+
+
+
+
+
+
+
+
+<div id="returnCommentModal" class="return-comment-modal" [class.is-open]="returnComment !== null" (click)="closeReturnComment($event)">
+    <div class="return-comment-dialog" role="dialog" aria-modal="true" aria-labelledby="returnCommentTitle" (click)="$event.stopPropagation()">
+        <h3 id="returnCommentTitle">Παρατήρηση Επιστροφής</h3>
+        <div id="returnCommentText" class="return-comment-text">{{ returnComment }}</div>
+        <button type="button" class="return-comment-close" (click)="closeReturnComment()">Κλείσιμο</button>
+    </div>
+</div>

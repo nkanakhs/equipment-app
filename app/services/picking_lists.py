@@ -1,14 +1,14 @@
-from fastapi import Request, Form
-from fastapi.responses import RedirectResponse, JSONResponse
+from app.core.http import form
+from app.core.http import redirect_to, json_response
 from datetime import datetime
 from app.db.session import get_connection, IntegrityError
-from app.core.templating import templates
+from app.core.http import page_data
 from app.core.presentation import toast_redirect_url
 from app.services.settings import get_settings
 from app.repositories import picking_lists as queries
 
 
-def picking_lists_page(request: Request, list_id: int | None = None, q: str = ""):
+def picking_lists_page(list_id: int | None = None, q: str = ""):
     connection = get_connection()
     cursor = connection.cursor()
     lists = queries.picking_lists_page_1(cursor, ()).fetchall()
@@ -25,9 +25,8 @@ def picking_lists_page(request: Request, list_id: int | None = None, q: str = ""
                     cursor, (list_id, term, term, term, term, term, term, term, term)
                 ).fetchall()
     connection.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="picking_lists.html",
+    return page_data(
+        "picking_lists",
         context={
             "lists": lists,
             "selected": selected,
@@ -40,11 +39,11 @@ def picking_lists_page(request: Request, list_id: int | None = None, q: str = ""
 
 
 def create_picking_list(
-    title: str = Form(...),
-    destination: str = Form(""),
-    travel_date: str = Form(""),
-    team_name: str = Form(""),
-    notes: str = Form(""),
+    title: str = form(...),
+    destination: str = form(""),
+    travel_date: str = form(""),
+    team_name: str = form(""),
+    notes: str = form(""),
 ):
     now = datetime.now().isoformat(timespec="seconds")
     connection = get_connection(write=True)
@@ -66,7 +65,7 @@ def create_picking_list(
     queries.create_picking_list_2(cursor, (code, list_id))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/picking-lists?list_id={list_id}", f"Δημιουργήθηκε η {code}."),
         status_code=303,
     )
@@ -74,12 +73,12 @@ def create_picking_list(
 
 def update_picking_list(
     list_id: int,
-    title: str = Form(...),
-    destination: str = Form(""),
-    travel_date: str = Form(""),
-    team_name: str = Form(""),
-    notes: str = Form(""),
-    status: str = Form("Draft"),
+    title: str = form(...),
+    destination: str = form(""),
+    travel_date: str = form(""),
+    team_name: str = form(""),
+    notes: str = form(""),
+    status: str = form("Draft"),
 ):
     allowed = {"Draft", "Έτοιμη", "Χρησιμοποιήθηκε"}
     if status not in allowed:
@@ -101,7 +100,7 @@ def update_picking_list(
     )
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/picking-lists?list_id={list_id}", "Η Picking List ενημερώθηκε."),
         status_code=303,
     )
@@ -114,7 +113,7 @@ def api_add_picking_item(list_id: int, equipment_id: int):
     item = queries.api_add_picking_item_2(cursor, (equipment_id,)).fetchone()
     if not plist or not item:
         connection.close()
-        return JSONResponse(
+        return json_response(
             {"ok": False, "message": "Η λίστα ή ο εξοπλισμός δεν βρέθηκε."}, status_code=404
         )
     alt = queries.api_add_picking_item_3(cursor, (equipment_id,)).fetchone()
@@ -132,7 +131,7 @@ def api_add_picking_item(list_id: int, equipment_id: int):
                 "status": alt["status"],
             }
         connection.close()
-        return JSONResponse(payload, status_code=409)
+        return json_response(payload, status_code=409)
     try:
         queries.api_add_picking_item_4(
             cursor, (list_id, equipment_id, datetime.now().isoformat(timespec="seconds"))
@@ -143,7 +142,7 @@ def api_add_picking_item(list_id: int, equipment_id: int):
         connection.commit()
     except IntegrityError:
         connection.close()
-        return JSONResponse(
+        return json_response(
             {"ok": False, "message": "Το υλικό υπάρχει ήδη στη λίστα."}, status_code=409
         )
     connection.close()
@@ -155,7 +154,7 @@ def delete_picking_item(list_id: int, item_id: int):
     queries.delete_picking_item_1(connection, (item_id, list_id))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(f"/picking-lists?list_id={list_id}", "Το υλικό αφαιρέθηκε."),
         status_code=303,
     )
@@ -167,7 +166,7 @@ def replace_picking_item(list_id: int, item_id: int, alternative_id: int):
     alt = queries.replace_picking_item_1(cursor, (alternative_id,)).fetchone()
     if not alt or alt["status"] != "Διαθέσιμο":
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/checkout-return?tab=missions&picking_list_id={list_id}",
                 "Η εναλλακτική δεν είναι πλέον διαθέσιμη.",
@@ -180,7 +179,7 @@ def replace_picking_item(list_id: int, item_id: int, alternative_id: int):
         connection.commit()
     except IntegrityError:
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/checkout-return?tab=missions&picking_list_id={list_id}",
                 "Η εναλλακτική υπάρχει ήδη στη λίστα.",
@@ -189,7 +188,7 @@ def replace_picking_item(list_id: int, item_id: int, alternative_id: int):
             status_code=303,
         )
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(
             f"/checkout-return?tab=missions&picking_list_id={list_id}",
             f"Χρησιμοποιήθηκε η εναλλακτική {alt['code']}.",
@@ -200,11 +199,11 @@ def replace_picking_item(list_id: int, item_id: int, alternative_id: int):
 
 def checkout_picking_list(
     list_id: int,
-    borrower_name: str = Form(...),
-    borrower_unit: str = Form(""),
-    checkout_date: str = Form(...),
-    expected_return_date: str = Form(""),
-    checkout_notes: str = Form(""),
+    borrower_name: str = form(...),
+    borrower_unit: str = form(""),
+    checkout_date: str = form(...),
+    expected_return_date: str = form(""),
+    checkout_notes: str = form(""),
 ):
     connection = get_connection(write=True)
     cursor = connection.cursor()
@@ -212,7 +211,7 @@ def checkout_picking_list(
     items = queries.checkout_picking_list_2(cursor, (list_id,)).fetchall()
     if not plist or not items:
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 "/checkout-return?tab=missions", "Η Picking List δεν βρέθηκε ή είναι κενή.", "error"
             ),
@@ -221,7 +220,7 @@ def checkout_picking_list(
     unavailable = [x for x in items if x["status"] != "Διαθέσιμο"]
     if unavailable:
         connection.close()
-        return RedirectResponse(
+        return redirect_to(
             url=toast_redirect_url(
                 f"/checkout-return?tab=missions&picking_list_id={list_id}",
                 f"Η χρέωση σταμάτησε: {len(unavailable)} υλικά δεν είναι πλέον διαθέσιμα.",
@@ -247,7 +246,7 @@ def checkout_picking_list(
     queries.checkout_picking_list_5(cursor, (now, list_id))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(
             "/checkout-return?tab=missions",
             f"Χρεώθηκαν {len(items)} υλικά από την {plist['list_code']}.",

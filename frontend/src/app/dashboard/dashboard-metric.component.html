@@ -1,0 +1,14 @@
+@let value = metric();
+<article [class]="'dashboard-kpi-card dashboard-kpi-' + value.tone" [class.dashboard-kpi-inuse]="value.breakdown">
+    <span>{{ value.label }}</span>
+    <strong>{{ value.value }}</strong>
+    <small>{{ value.description }}</small>
+    @if (value.breakdown; as entries) {
+        <div class="dashboard-kpi-breakdown">
+            @for (entry of entries; track entry.label) {
+                <span>{{ entry.label }} <b>{{ entry.value }}</b></span>
+            }
+        </div>
+    }
+</article>
+

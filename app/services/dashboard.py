@@ -1,11 +1,10 @@
-from fastapi import Request
 from datetime import datetime
 from app.db.session import get_connection
-from app.core.templating import templates
+from app.core.http import page_data
 from app.repositories import dashboard as queries
 
 
-def home(request: Request):
+def home():
     connection = get_connection()
     cursor = connection.cursor()
     today = datetime.now().date().isoformat()
@@ -24,9 +23,8 @@ def home(request: Request):
     active_map_missions = queries.home_12(cursor, ()).fetchall()
     settings = queries.home_13(cursor, ()).fetchone()
     connection.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="dashboard.html",
+    return page_data(
+        "dashboard",
         context={
             "today": today,
             "total": total,

@@ -1,7 +1,7 @@
-from fastapi import APIRouter
-from fastapi.responses import HTMLResponse
+from flask import Blueprint
+from app.routers import add_route
 from app.services import dashboard as handlers
 
-router = APIRouter()
+router = Blueprint('dashboard', __name__)
 
-router.add_api_route("/", handlers.home, methods=["GET"], response_class=HTMLResponse)
+add_route(router, "/", handlers.home, methods=["GET"])

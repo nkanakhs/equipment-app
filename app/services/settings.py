@@ -1,12 +1,13 @@
-from fastapi import Request, Form, HTTPException
-from fastapi.responses import RedirectResponse, FileResponse, Response
+from flask import g
+from app.core.http import form, RequestError
+from app.core.http import redirect_to, download_file, download_response
 from datetime import datetime
 import zipfile
 import csv
 import io
 from app.core.config import BASE_DIR, UPLOADS_PATH, BACKUPS_PATH, settings as config
 from app.db.session import get_connection
-from app.core.templating import templates
+from app.core.http import page_data
 import os
 import subprocess
 from sqlalchemy.engine import make_url
@@ -24,15 +25,15 @@ def get_settings():
 
 
 def edit_headquarters(
-    headquarters_name: str = Form(...),
-    headquarters_address: str = Form(""),
-    headquarters_latitude: str = Form(""),
-    headquarters_longitude: str = Form(""),
+    headquarters_name: str = form(...),
+    headquarters_address: str = form(""),
+    headquarters_latitude: str = form(""),
+    headquarters_longitude: str = form(""),
 ):
     headquarters_name = headquarters_name.strip()
     headquarters_address = headquarters_address.strip()
     if not headquarters_name:
-        raise HTTPException(status_code=400, detail="Η ονομασία της έδρας είναι υποχρεωτική.")
+        raise RequestError(status_code=400, detail="Η ονομασία της έδρας είναι υποχρεωτική.")
     latitude_value = parse_optional_coordinate(headquarters_latitude, -90, 90, "Latitude Έδρας")
     longitude_value = parse_optional_coordinate(
         headquarters_longitude, -180, 180, "Longitude Έδρας"
@@ -44,7 +45,7 @@ def edit_headquarters(
     )
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url(
             "/teams?section=headquarters", "Τα στοιχεία της έδρας ενημερώθηκαν."
         ),
@@ -52,7 +53,7 @@ def edit_headquarters(
     )
 
 
-def settings_page(request: Request):
+def settings_page():
     settings = get_settings()
     connection = get_connection()
     try:
@@ -60,23 +61,22 @@ def settings_page(request: Request):
         audit_rows = queries.settings_page_2(connection, ()).fetchall()
     finally:
         connection.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="settings.html",
+    return page_data(
+        "settings",
         context={
             "settings": settings,
             "users": users,
             "audit_rows": audit_rows,
-            "current_user": request.state.current_user,
+            "current_user": g.current_user,
         },
     )
 
 
 def update_settings(
-    application_name: str = Form(...),
-    library_name: str = Form(""),
-    organization_name: str = Form(""),
-    default_unit: str = Form(""),
+    application_name: str = form(...),
+    library_name: str = form(""),
+    organization_name: str = form(""),
+    default_unit: str = form(""),
 ):
     connection = get_connection(write=True)
     cursor = connection.cursor()
@@ -91,7 +91,7 @@ def update_settings(
     )
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/settings", "Οι ρυθμίσεις αποθηκεύτηκαν."), status_code=303
     )
 
@@ -129,7 +129,7 @@ def download_backup():
                 database_snapshot.unlink()
             except OSError:
                 pass
-    return FileResponse(path=backup_path, media_type="application/zip", filename=backup_name)
+    return download_file(path=backup_path, media_type="application/zip", filename=backup_name)
 
 
 def export_equipment_filtered(category: str = ""):
@@ -185,7 +185,7 @@ def export_equipment_filtered(category: str = ""):
         "all" if not category else category.replace(" ", "_").replace("/", "_").replace("\\", "_")
     )
     filename = "equipment_" + safe_suffix + "_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".csv"
-    return Response(
+    return download_response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},

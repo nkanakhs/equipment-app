@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import select
 
 from app.core.config import PROJECT_DIR
+from app.core.security import SESSION_COOKIE_NAME
 from app.db.models import Equipment
 from app.db.session import engine
 from app.main import app
@@ -21,10 +22,10 @@ def scalar(sql, parameters=()):
 
 
 def test_health_and_login_without_setup(anonymous):
-    assert anonymous.get("/healthz").json() == {"status": "ok"}
+    assert anonymous.get("/healthz").get_json() == {"status": "ok"}
     assert anonymous.get("/").headers["location"].startswith("/login")
     assert anonymous.get("/login").status_code == 200
-    assert "/setup" not in app.openapi()["paths"]
+    assert all(rule.rule != "/setup" for rule in app.url_map.iter_rules())
 
 
 def test_default_admin_migration_and_repeated_upgrade(anonymous):
@@ -105,19 +106,21 @@ def test_login_logout_and_invalid_password(admin):
         "/account",
     ],
 )
-def test_pages_render(admin, path):
+def test_pages_supply_angular_data(admin, path):
     response = admin.get(path)
-    assert response.status_code == 200, response.text
-    assert "text/html" in response.headers["content-type"]
+    assert response.status_code == 200, response.get_data(as_text=True)
+    assert response.is_json
+    assert response.get_json()["user"]["role"] == "ADMIN"
+    assert "password_hash" not in response.get_data(as_text=True)
 
 
 def test_equipment_details_search_and_sql_injection(admin, equipment):
     assert admin.get(f"/equipment/{equipment}").status_code == 200
     assert admin.get(f"/equipment/{equipment}/edit").status_code == 200
     assert admin.get(f"/api/equipment/{equipment}").status_code == 200
-    response = admin.get("/equipment", params={"q": "TEST-001"})
-    assert response.status_code == 200 and "TEST-001" in response.text
-    assert admin.get("/equipment", params={"q": "' OR 1=1 --"}).status_code == 200
+    response = admin.get("/equipment", query_string={"q": "TEST-001"})
+    assert response.status_code == 200 and "TEST-001" in response.get_data(as_text=True)
+    assert admin.get("/equipment", query_string={"q": "' OR 1=1 --"}).status_code == 200
     with engine.connect() as connection:
         assert connection.execute(select(Equipment.code)).scalar_one() == "TEST-001"
 
@@ -159,7 +162,7 @@ def test_individual_checkout_and_return(admin, equipment):
             "checkout_date": "2026-10-29",
         },
     )
-    assert result.status_code == 303, result.text
+    assert result.status_code == 303, result.get_data(as_text=True)
     assert scalar("SELECT status FROM equipment WHERE id=?", (equipment,)) == "Σε Χρήση"
     loan_id = scalar("SELECT id FROM loans WHERE equipment_id=?", (equipment,))
     assert (
@@ -171,8 +174,12 @@ def test_individual_checkout_and_return(admin, equipment):
 
 
 def test_concurrent_checkout_is_not_duplicated(admin, equipment):
+    session = admin.get_cookie(SESSION_COOKIE_NAME)
+
     def checkout(_):
-        return admin.post(
+        client = app.test_client()
+        client.set_cookie(session.key, session.value)
+        return client.post(
             f"/equipment/{equipment}/checkout",
             data={
                 "borrower_name": "Concurrent tester",
@@ -187,11 +194,11 @@ def test_concurrent_checkout_is_not_duplicated(admin, equipment):
 
 
 def test_failed_checkout_rolls_back(admin, equipment, monkeypatch):
-    from fastapi import HTTPException
+    from app.core.http import RequestError
     from app.repositories import equipment as queries
 
     def fail_after_insert(*args):
-        raise HTTPException(status_code=500, detail="Injected failure")
+        raise RequestError(status_code=500, detail="Injected failure")
 
     monkeypatch.setattr(queries, "checkout_equipment_3", fail_after_insert)
     response = admin.post(
@@ -241,7 +248,7 @@ def test_picking_list_duplicate_and_checkout(admin, equipment):
     path = f"/api/picking-lists/{list_id}/items/{equipment}"
     assert admin.post(path).status_code == 200
     assert admin.post(path).status_code == 409
-    assert admin.get("/picking-lists", params={"list_id": list_id, "q": "TEST"}).status_code == 200
+    assert admin.get("/picking-lists", query_string={"list_id": list_id, "q": "TEST"}).status_code == 200
     result = admin.post(
         f"/picking-lists/{list_id}/checkout",
         data={"borrower_name": "Tester", "checkout_date": "2026-10-29"},
@@ -250,27 +257,24 @@ def test_picking_list_duplicate_and_checkout(admin, equipment):
     assert scalar("SELECT active FROM loans") == 1
 
 
-def test_photo_pdf_and_backup(admin, equipment, tmp_path):
+def test_pdf_download_and_backup(admin, equipment):
     response = admin.post(
         f"/equipment/{equipment}/documents",
-        files={"document": ("manual.pdf", b"%PDF-1.4\n%%EOF", "application/pdf")},
+        data={"document": (io.BytesIO(b"%PDF-1.4\n%%EOF"), "manual.pdf", "application/pdf")},
     )
-    assert response.status_code == 303, response.text
+    assert response.status_code == 303, response.get_data(as_text=True)
+    stored_name = scalar("SELECT stored_name FROM equipment_documents WHERE equipment_id=?", (equipment,))
+    url = f"/uploads/documents/{stored_name}"
+    assert app.test_client().get(url).status_code == 303
+    assert admin.get(url).data.startswith(b"%PDF")
     backup = admin.get("/settings/backup")
     assert backup.status_code == 200
-    with zipfile.ZipFile(io.BytesIO(backup.content)) as archive:
+    with zipfile.ZipFile(io.BytesIO(backup.data)) as archive:
         assert "data/equipment.sql" in archive.namelist()
         assert any(
             name.replace("\\", "/").startswith("uploads/documents/") for name in archive.namelist()
         )
         assert b"CREATE TABLE" in archive.read("data/equipment.sql")
-
-
-def test_static_assets_are_served(admin):
-    for path in ["/", "/equipment", "/settings", "/teams", "/locations"]:
-        html = admin.get(path).text
-        for asset in re.findall(r'(?:src|href)="(/static/[^"?]+)', html):
-            assert admin.get(asset).status_code == 200, asset
 
 
 def test_no_schema_mutations_on_import():
@@ -282,9 +286,9 @@ def test_no_schema_mutations_on_import():
 def test_original_routes_preserved():
     expected = json.loads((Path(__file__).parent / "route_contract.json").read_text())
     actual = {
-        (method.upper(), path)
-        for path, operations in app.openapi()["paths"].items()
-        for method in operations
+        (method, re.sub(r"<int:(\w+)>", r"{\1}", rule.rule))
+        for rule in app.url_map.iter_rules()
+        for method in rule.methods
     }
     assert all(tuple(route) in actual for route in expected)
 

@@ -1,0 +1,82 @@
+<form class="equipment-record-form" method="post" [attr.action]="action"
+      enctype="multipart/form-data" [formGroup]="form" (ngSubmit)="submit()">
+    <section class="form-section-card">
+        <header class="form-section-header"><h2>Στοιχεία εξοπλισμού</h2></header>
+        <div class="record-fields">
+            @for (field of identifiers; track field.key) {
+                <label class="form-field">
+                    <span>{{ field.label }}{{ field.required ? ' *' : '' }}</span>
+                    <input [name]="field.key" [formControlName]="field.key" [required]="!!field.required"
+                           [attr.aria-invalid]="form.controls[field.key].touched && form.controls[field.key].invalid || null">
+                    @if (form.controls[field.key].touched && form.controls[field.key].hasError('required')) {
+                        <small class="record-error">Υποχρεωτικό πεδίο.</small>
+                    }
+                </label>
+            }
+            <label class="form-field">
+                <span>Κατηγορία</span>
+                <select name="category" formControlName="category">
+                    <option value="">Χωρίς κατηγορία</option>
+                    @for (category of data.categories; track $index) {
+                        <option [value]="category.name">{{ category.name }}</option>
+                    }
+                </select>
+            </label>
+            <label class="form-field">
+                <span>Κατάσταση</span>
+                <select name="status" formControlName="status">
+                    @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+                </select>
+            </label>
+            <label class="form-field">
+                <span>Ποσότητα</span>
+                <input type="number" min="1" step="1" name="quantity" formControlName="quantity">
+                @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
+                    <small class="record-error">Δώσε έναν ακέραιο αριθμό μεγαλύτερο ή ίσο με 1.</small>
+                }
+            </label>
+        </div>
+    </section>
+    <section class="form-section-card">
+        <header class="form-section-header"><h2>Θέση αποθήκευσης</h2></header>
+        <div class="record-fields">
+            @for (field of locationFields; track field.key) {
+                <label class="form-field">
+                    <span>{{ field.label }}</span>
+                    <input [name]="field.key" [formControlName]="field.key" [attr.list]="field.key + '-options'">
+                    <datalist [id]="field.key + '-options'">
+                        @for (location of data.storage_locations; track $index) {
+                            @if (location[field.key]) { <option [value]="location[field.key]"></option> }
+                        }
+                    </datalist>
+                </label>
+            }
+        </div>
+    </section>
+    <section class="form-section-card">
+        <header class="form-section-header"><h2>Φωτογραφίες και παρατηρήσεις</h2></header>
+        <div class="record-fields">
+            @for (photo of photos; track photo.key) {
+                <label class="form-field">
+                    <span>{{ photo.label }}</span>
+                    @if (item?.[photo.key]; as filename) {
+                        <img class="record-photo" [src]="'/uploads/' + photo.folder + '/' + filename" [alt]="photo.label">
+                    }
+                    <input type="file" [name]="photo.key" accept="image/*" (change)="selectFile(photo.key, $event)">
+                </label>
+            }
+        </div>
+        <label class="form-field record-notes">
+            <span>Παρατηρήσεις</span>
+            <textarea name="notes" rows="4" formControlName="notes"></textarea>
+        </label>
+    </section>
+    @if (error()) { <p class="auth-error" role="alert">{{ error() }}</p> }
+    <div class="modern-form-actions">
+        <a class="secondary-button" [routerLink]="returnPath">Ακύρωση</a>
+        <button class="primary-button" type="submit" [disabled]="pending()">
+            {{ pending() ? 'Αποθήκευση…' : 'Αποθήκευση' }}
+        </button>
+    </div>
+</form>
+

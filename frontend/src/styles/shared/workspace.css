@@ -1,0 +1,147 @@
+:root {
+    color-scheme: light;
+    --elm-canvas: #f1f5f3;
+    --elm-surface: #fff;
+    --elm-text: #192e2b;
+    --elm-secondary: #4b645e;
+    --elm-line: #d9e5df;
+    --elm-primary: #17634e;
+    --elm-primary-hover: #11503e;
+    --elm-focus: #19856a;
+    --elm-sidebar: #132a29;
+    --elm-sidebar-text: #cadbd7;
+    --elm-sidebar-line: #2b4744;
+    --elm-sidebar-accent: #85dab0;
+    --elm-sidebar-width: 240px;
+    --elm-radius: 12px;
+}
+
+body, body.auth-body {
+    background: var(--elm-canvas);
+    color: var(--elm-text);
+}
+
+.app-container > equipment-page { display: contents; }
+
+.app-container {
+    min-height: 100dvh;
+}
+
+.app-container > equipment-page > .main-content {
+    width: calc(100% - var(--elm-sidebar-width));
+    min-width: 0;
+    margin-inline-start: var(--elm-sidebar-width);
+    padding: clamp(18px, 2.6vw, 40px);
+}
+
+.app-container > equipment-page > .main-content .topbar {
+    row-gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom-color: var(--elm-line);
+}
+
+.main-content :is(.topbar, .dashboard-hero) h1 {
+    color: var(--elm-text) !important;
+    font-weight: 750 !important;
+    letter-spacing: -.035em;
+}
+
+.main-content :is(.breadcrumb, .dashboard-hero p, .topbar p) {
+    color: var(--elm-secondary) !important;
+}
+
+.main-content .dashboard-hero {
+    border: 1px solid var(--elm-line) !important;
+    border-radius: var(--elm-radius) !important;
+    background: linear-gradient(110deg, #fff 35%, #e6f3ec) !important;
+    box-shadow: none !important;
+}
+
+.main-content .dashboard-hero::after {
+    content: none;
+}
+
+.main-content .dashboard-kpi-card {
+    border: 1px solid var(--elm-line) !important;
+    border-radius: var(--elm-radius) !important;
+    background: var(--elm-surface) !important;
+    box-shadow: none !important;
+}
+
+.main-content .dashboard-kpi-card strong {
+    color: var(--elm-primary) !important;
+}
+
+.main-content :is(.panel, .dashboard-table-card, .equipment-inspector-content) {
+    border-radius: var(--elm-radius);
+    border-color: var(--elm-line);
+    box-shadow: 0 1px 2px #203d3210;
+}
+
+body .primary-button,
+body .primary-button:visited {
+    background: var(--elm-primary) !important;
+    color: #fff !important;
+    border: 1px solid var(--elm-primary) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+body .primary-button:hover {
+    background: var(--elm-primary-hover) !important;
+    border-color: var(--elm-primary-hover) !important;
+}
+
+body .primary-button:disabled {
+    opacity: .55;
+}
+
+body .secondary-button {
+    color: var(--elm-text);
+    border-color: var(--elm-line);
+    border-radius: 8px;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--elm-focus);
+    outline-offset: 3px;
+}
+
+body.equipment-photo-open {
+    overflow: hidden;
+}
+
+@media (max-width: 850px) {
+    .app-container {
+        display: block;
+    }
+
+    .app-container > equipment-page > .main-content {
+        width: 100%;
+        margin-inline-start: 0;
+        padding: 18px 14px;
+    }
+}
+
+
+.main-content .dashboard-kpi-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 12px;
+}
+
+.main-content .dashboard-kpi-card small {
+    color: var(--elm-secondary);
+}
+
+@media (max-width: 1140px) {
+    .main-content .dashboard-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 650px) {
+    .main-content .dashboard-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}

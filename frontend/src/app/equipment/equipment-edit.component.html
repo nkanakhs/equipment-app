@@ -1,0 +1,235 @@
+<main class="main-content equipment-form-page">
+
+        <header class="topbar equipment-form-topbar">
+            <div>
+                <div class="breadcrumb">
+                    Βιβλιοθήκη Εξοπλισμού / {{ data.item["code"] }} / Επεξεργασία
+                </div>
+                <h1>Επεξεργασία Εξοπλισμού</h1>
+                <p>Ενημέρωση στοιχείων της καταχώρισης</p>
+            </div>
+
+            <a class="secondary-button" [routerLink]="link('/equipment/' + (data.item['id']))">
+                ← Επιστροφή στην Καρτέλα
+            </a>
+        </header>
+
+        <section class="edit-record-summary">
+            <div>
+                <span class="edit-record-code">{{ data.item["code"] }}</span>
+
+                <div>
+                    <strong>{{ data.item["description"] }}</strong>
+                    <span>
+                        {{ data.item["manufacturer"] || "—" }}
+                        @if (truth(data.item["model"])) { · {{ data.item["model"] }}}
+                    </span>
+                </div>
+            </div>
+
+            @if (truth(data.item["status"] == "Διαθέσιμο")) {
+                <span class="status available">Διαθέσιμο</span>
+            } @else if (truth(data.item["status"] == "Σε Χρήση")) {
+                <span class="status usage">Σε Χρήση</span>
+            } @else if (truth(data.item["status"] == "Σε Συντήρηση")) {
+                <span class="status service">Σε Συντήρηση</span>
+            } @else if (truth(data.item["status"] == "Εκτός Λειτουργίας")) {
+                <span class="status out-of-service">Εκτός Λειτουργίας</span>
+            } @else {
+                <span class="status neutral-status">{{ data.item["status"] || "—" }}</span>
+            }
+        </section>
+
+        <equipment-record-form />
+
+
+        <section class="form-section-card edit-documents-card">
+
+            <div class="form-section-header">
+
+                <div>
+
+                    <span class="form-section-kicker">
+                        SECTION
+                    </span>
+
+                    <h2>
+                        Έγγραφα PDF
+                    </h2>
+
+                    <p>
+                        Προσθήκη, προβολή και διαγραφή εγγράφων του εξοπλισμού
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form appAction
+                method="post"
+                action="/equipment/{{ data.item['id'] }}/documents"
+                enctype="multipart/form-data"
+                class="edit-pdf-upload-form"
+            >
+
+                <div class="form-field">
+
+                    <label>
+                        Προσθήκη νέου PDF
+                    </label>
+
+                    <input
+                        type="file"
+                        name="document"
+                        accept="application/pdf,.pdf"
+                        required
+                    >
+
+                    <span class="field-help">
+                        Επιτρέπονται μόνο αρχεία PDF.
+                    </span>
+
+                </div>
+
+                <button
+                    class="primary-button"
+                    type="submit"
+                >
+                    Ανέβασμα PDF
+                </button>
+
+            </form>
+
+
+            @if (truth(data.documents)) {
+
+                <div class="edit-document-list">
+
+                    @for (document of data.documents; track $index) {
+
+                        <div class="edit-document-item">
+
+                            <div class="edit-document-main">
+
+                                <span class="equipment-pdf-badge">
+                                    PDF
+                                </span>
+
+                                <div>
+
+                                    <strong>
+                                        {{ document["original_name"] }}
+                                    </strong>
+
+                                    <span>
+                                        {{ date(document["uploaded_at"]?.slice(0, 10)) }}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="edit-document-actions">
+
+                                <a
+                                    class="secondary-button"
+                                    href="/uploads/documents/{{ document['stored_name'] }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    Άνοιγμα
+                                </a>
+
+                                <form appAction
+                                    method="post"
+                                    action="/equipment/{{ data.item['id'] }}/documents/{{ document['id'] }}/delete"
+                                    data-confirm-message="Να διαγραφεί οριστικά αυτό το PDF;"
+                                >
+
+                                    <button
+                                        class="edit-pdf-delete-button"
+                                        type="submit"
+                                    >
+                                        Διαγραφή
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    }
+
+                </div>
+
+            } @else {
+
+                <div class="edit-documents-empty">
+                    Δεν υπάρχουν PDF για αυτή την καταχώριση.
+                </div>
+
+            }
+
+        </section>
+
+
+        <section class="form-section-card equipment-danger-zone">
+
+            <div class="form-section-header">
+
+                <div>
+
+                    <span class="form-section-kicker"></span>
+
+                    <h2>
+                        Διαγραφή Εξοπλισμού
+                    </h2>
+
+                    <p>
+                        Η διαγραφή αφαιρεί οριστικά την καταχώριση και τα συνδεδεμένα αρχεία της.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="equipment-danger-zone-body">
+
+                <div>
+
+                    <strong>
+                        Οριστική διαγραφή καταχώρισης
+                    </strong>
+
+                    <span>
+                        Χρησιμοποίησέ το μόνο όταν θέλεις να αφαιρέσεις εντελώς τον συγκεκριμένο εξοπλισμό από τη βιβλιοθήκη.
+                    </span>
+
+                </div>
+
+
+                <form appAction
+                    method="post"
+                    action="/equipment/{{ data.item['id'] }}/delete"
+                    data-confirm-message="Να διαγραφεί οριστικά αυτός ο εξοπλισμός; Η ενέργεια δεν αναιρείται."
+                >
+
+                    <button
+                        class="equipment-danger-delete-button"
+                        type="submit"
+                    >
+                        Διαγραφή Εξοπλισμού
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+

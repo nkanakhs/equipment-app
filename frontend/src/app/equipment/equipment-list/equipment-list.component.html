@@ -1,0 +1,585 @@
+<main class="main-content equipment-workspace-page">
+
+
+        <header class="topbar equipment-workspace-topbar">
+
+            <div>
+
+                <div class="breadcrumb">
+                    Βιβλιοθήκη Εξοπλισμού / Εξοπλισμός
+                </div>
+
+                <h1>
+                    Εξοπλισμός
+                </h1>
+
+                <p>
+                    Καταχωρισμένος εξοπλισμός της βιβλιοθήκης
+                </p>
+
+            </div>
+
+
+            <div class="equipment-topbar-actions">
+
+                <a
+                    class="equipment-picking-button"
+                    [routerLink]="link('/picking-lists')"
+                >
+                    Picking List
+                </a>
+
+                <form
+                    class="equipment-export-form"
+                    method="get"
+                    action="/exports/equipment-filtered"
+                >
+                    <button
+                        class="secondary-button equipment-export-button"
+                        type="submit"
+                    >
+                        Export Εξοπλισμού
+                    </button>
+                </form>
+
+                @if (truth(user && user["role"] == "ADMIN")) {<a
+                    class="primary-button equipment-add-button"
+                    [routerLink]="link('/equipment/new')"
+                >
+                    <span class="button-plus">+</span>
+                    Νέα Καταχώριση
+                </a>}
+
+            </div>
+
+        </header>
+
+
+        <section class="equipment-filter-card">
+
+            <form appQueryForm
+                method="get"
+                action="/equipment"
+                class="equipment-filter-form"
+            >
+
+                <div class="equipment-filter-search">
+
+                    <span class="search-icon">
+                        ⌕
+                    </span>
+
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ data.q }}"
+                        placeholder="Αναζήτηση με κωδικό, περιγραφή, κατασκευαστή, μοντέλο, serial..."
+                    >
+
+                </div>
+
+
+                <div class="equipment-filter-grid">
+
+
+                    <div class="equipment-filter-field">
+
+                        <label>
+                            Κατηγορία
+                        </label>
+
+                        <select name="category">
+
+                            <option value="">
+                                Όλες
+                            </option>
+
+                            @for (row of data.categories; track $index) {
+
+                                <option
+                                    value="{{ row['category'] }}"
+                                    [selected]="truth(data.category == row[&quot;category&quot;])"
+                                >
+                                    {{ row["category"] }}
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="equipment-filter-field">
+
+                        <label>
+                            Κατασκευαστής
+                        </label>
+
+                        <select name="manufacturer">
+
+                            <option value="">
+                                Όλοι
+                            </option>
+
+                            @for (row of data.manufacturers; track $index) {
+
+                                <option
+                                    value="{{ row['manufacturer'] }}"
+                                    [selected]="truth(data.manufacturer == row[&quot;manufacturer&quot;])"
+                                >
+                                    {{ row["manufacturer"] }}
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="equipment-filter-field">
+
+                        <label>
+                            Κατάσταση
+                        </label>
+
+                        <select name="equipment_status">
+
+                            <option value="">
+                                Όλες
+                            </option>
+
+                            @for (row of data.statuses; track $index) {
+
+                                <option
+                                    value="{{ row['status'] }}"
+                                    [selected]="truth(data.equipment_status == row[&quot;status&quot;])"
+                                >
+                                    {{ row["status"] }}
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="equipment-filter-field equipment-filter-location">
+
+                        <label>
+                            Θέση
+                        </label>
+
+                        <select name="location_filter">
+
+                            <option value="">
+                                Όλες
+                            </option>
+
+                            @for (row of data.locations; track $index) {
+
+                                <option
+                                    value="{{ row['location'] }}"
+                                    [selected]="truth(data.location_filter == row[&quot;location&quot;])"
+                                >
+                                    {{ row["location"] }}
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="equipment-filter-buttons">
+
+                        <button
+                            class="primary-button"
+                            type="submit"
+                        >
+                            Εφαρμογή
+                        </button>
+
+                        <a
+                            class="secondary-button"
+                            [routerLink]="link('/equipment')"
+                        >
+                            Καθαρισμός
+                        </a>
+
+                    </div>
+
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        @if (truth(data.equipment)) {
+
+
+        <section class="equipment-workspace">
+
+
+            <section class="equipment-browser-card">
+
+                <div class="equipment-browser-head">
+
+                    <div>
+
+                        <h2>
+                            Λίστα Εξοπλισμού
+                        </h2>
+
+                        <p>
+                            Επιλέξτε μία καταχώριση για προβολή στοιχείων
+                        </p>
+
+                    </div>
+
+                    <span class="equipment-browser-count">
+                        {{ data.total_count }}
+                    </span>
+
+                </div>
+
+
+                <div class="equipment-browser-table-wrap">
+
+                    <table class="equipment-browser-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Εξοπλισμός
+                                </th>
+
+                                <th>
+                                    Κατασκευαστής
+                                </th>
+
+                                <th>
+                                    Μοντέλο
+                                </th>
+
+                                <th>
+                                    <abbr title="Ποσότητα">Ποσ.</abbr>
+                                </th>
+
+                                <th>
+                                    Κατάσταση
+                                </th>
+
+                                <th>
+                                    Θέση
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                        @for (item of data.equipment; track $index) {
+
+                            <tr
+                                class="equipment-browser-row" [class.selected]="item['id'] === selectedId()"
+                                (click)="selectEquipment(item['id'])"
+                                (keydown.enter)="selectEquipment(item['id'], $event)"
+                                (keydown.space)="selectEquipment(item['id'], $event)"
+                                attr.data-id="{{ item['id'] }}"
+                                tabindex="0"
+                            >
+
+                                <td>
+
+                                    <div class="equipment-browser-name">
+
+                                        <div class="equipment-browser-thumb">
+
+                                            @if (truth(item["equipment_photo"])) {
+
+                                                <img
+                                                    src="/uploads/equipment/{{ item['equipment_photo'] }}"
+                                                    alt="{{ item['description'] }}">
+
+                                            } @else {
+
+                                                <span>
+                                                    {{ upper(item["description"]?.slice(0, 1)) }}
+                                                </span>
+
+                                            }
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+                                                {{ item["description"] }}
+                                            </strong>
+
+                                            <span>
+                                                {{ item["code"] }}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    {{ item["manufacturer"] || "—" }}
+                                </td>
+
+                                <td>
+                                    {{ item["model"] || "—" }}
+                                </td>
+
+                                <td>
+                                    {{ item["quantity"] || 1 }}
+                                </td>
+
+                                <td>
+
+                                    @if (truth(item["status"] == "Διαθέσιμο")) {
+
+                                        <span class="status available">
+                                            Διαθέσιμο
+                                        </span>
+
+                                    } @else if (truth(item["status"] == "Σε Χρήση")) {
+
+                                        <span class="status usage">
+                                            Σε Χρήση
+                                        </span>
+
+                                    } @else if (truth(item["status"] == "Σε Αποστολή")) {
+
+                                        <span class="status on-mission">
+                                            Σε Αποστολή
+                                        </span>
+
+                                    } @else if (truth(item["status"] == "Σε Συντήρηση")) {
+
+                                        <span class="status service">
+                                            Σε Συντήρηση
+                                        </span>
+
+                                    } @else if (truth(item["status"] == "Εκτός Λειτουργίας")) {
+
+                                        <span class="status out-of-service">
+                                            Εκτός Λειτουργίας
+                                        </span>
+
+                                    } @else {
+
+                                        <span class="status">
+                                            {{ item["status"] || "—" }}
+                                        </span>
+
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @if (truth(item["dexion"] || item["shelf"] || item["storage_column"])) {
+
+                                        <div class="equipment-browser-location">
+
+                                            @if (truth(item["dexion"])) {
+                                                <span>Dexion {{ item["dexion"] }}</span>
+                                            }
+
+                                            @if (truth(item["shelf"])) {
+                                                <span>Ράφι {{ item["shelf"] }}</span>
+                                            }
+
+                                            @if (truth(item["storage_column"])) {
+                                                <span>Στήλη {{ item["storage_column"] }}</span>
+                                            }
+
+                                        </div>
+
+                                    } @else {
+
+                                        {{ item["location"] || "—" }}
+
+                                    }
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <aside class="equipment-inspector" id="equipmentInspector">
+                @if (preview(); as item) {
+                    <div class="equipment-inspector-content">
+                        <div class="equipment-inspector-head">
+                            <div><h2>Στοιχεία Εξοπλισμού</h2><p>Επιλεγμένη καταχώριση</p></div>
+                            <div class="equipment-inspector-head-actions">
+                                <a class="equipment-inspector-edit" [routerLink]="link('/equipment/' + (item.id) + '/edit')">Επεξεργασία</a>
+                            </div>
+                        </div>
+                        <div class="equipment-inspector-gallery">
+                            <div class="equipment-inspector-main-photo">
+                                @if (photoUrl(); as url) {
+                                    <button type="button" class="inspector-photo-button" (click)="showPhoto()" aria-label="Μεγέθυνση φωτογραφίας">
+                                        <img id="inspectorMainPhoto" [src]="url" [alt]="photoAlt()">
+                                    </button>
+                                } @else {
+                                    <div class="equipment-inspector-no-photo">Δεν έχει καταχωριστεί φωτογραφία</div>
+                                }
+                            </div>
+                            <div class="equipment-inspector-thumbs">
+                                <button type="button" class="equipment-inspector-thumb" [class.active]="photoKind() === 'equipment'"
+                                        [disabled]="!item.equipment_photo_url" (click)="photoKind.set('equipment')">
+                                    @if (item.equipment_photo_url; as url) { <img [src]="url" alt=""> }
+                                    <span>Εξοπλισμός</span>
+                                </button>
+                                <button type="button" class="equipment-inspector-thumb" [class.active]="photoKind() === 'location'"
+                                        [disabled]="!item.location_photo_url" (click)="photoKind.set('location')">
+                                    @if (item.location_photo_url; as url) { <img [src]="url" alt=""> }
+                                    <span>Θέση</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="equipment-inspector-identity">
+                            <div>
+                                <span class="equipment-inspector-code">{{ item.code || '—' }}</span>
+                                <h3 id="inspectorTitle">{{ item.description || '—' }}</h3>
+                                <p>{{ item.manufacturer || item.model ? [item.manufacturer, item.model].join(item.manufacturer && item.model ? ' · ' : '') : 'Στοιχεία εξοπλισμού' }}</p>
+                            </div>
+                        </div>
+                        <div class="equipment-inspector-status-row">
+                            <span>Κατάσταση</span>
+                            <span class="status"
+                                  [class.available]="item.status === 'Διαθέσιμο'"
+                                  [class.usage]="item.status === 'Σε Χρήση'"
+                                  [class.service]="item.status === 'Σε Συντήρηση'"
+                                  [class.out-of-service]="item.status === 'Εκτός Λειτουργίας'">{{ item.status || '—' }}</span>
+                        </div>
+                        <section class="equipment-inspector-section">
+                            <dl class="equipment-inspector-grid">
+                                <div><dt>Κωδικός</dt><dd>{{ item.code || '—' }}</dd></div>
+                                <div><dt>Περιγραφή</dt><dd>{{ item.description || '—' }}</dd></div>
+                                <div><dt>Κατασκευαστής</dt><dd>{{ item.manufacturer || '—' }}</dd></div>
+                                <div><dt>Μοντέλο</dt><dd>{{ item.model || '—' }}</dd></div>
+                                <div><dt>Serial Number</dt><dd>{{ item.serial_number || '—' }}</dd></div>
+                                <div><dt>Κατηγορία</dt><dd>{{ item.category || '—' }}</dd></div>
+                                <div><dt>Αρ. Μητρώου ΔΕΗ</dt><dd>{{ item.dei_registry_number || '—' }}</dd></div>
+                                <div><dt>Εσωτερικός Κωδικός ΤΕΜ</dt><dd>{{ item.tem_internal_code || '—' }}</dd></div>
+                                <div><dt>Ποσότητα</dt><dd>{{ item.quantity || 1 }}</dd></div>
+                                <div class="equipment-inspector-full-row"><dt>Θέση Αποθήκευσης</dt><dd>{{ item.location || '—' }}</dd></div>
+                                <div class="equipment-inspector-full-row"><dt>Παρατηρήσεις</dt><dd>{{ item.notes || '—' }}</dd></div>
+                                <div class="equipment-inspector-full-row">
+                                    <dt>Εναλλακτικές</dt>
+                                    <dd id="detailAlternatives">
+                                        @for (option of item.alternatives || []; track option.id) {
+                                            <button class="equipment-alternative-link" type="button" (click)="openAlternative(option.id)">
+                                                {{ $index + 1 }}. {{ option.code }} — {{ option.description }}
+                                            </button>
+                                        } @empty { — }
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+                        <a class="equipment-full-card-link" [routerLink]="link('/equipment/' + (item.id))">Άνοιγμα πλήρους καρτέλας</a>
+                    </div>
+                } @else if (previewError()) {
+                    <p role="alert">Δεν ήταν δυνατή η φόρτωση της προεπισκόπησης.</p>
+                } @else {
+                    <p role="status">Φόρτωση στοιχείων εξοπλισμού…</p>
+                }
+            </aside>
+
+
+        </section>
+
+
+        } @else {
+
+
+        <section class="equipment-empty-card">
+
+            <h2>
+                Δεν βρέθηκε εξοπλισμός
+            </h2>
+
+            <p>
+                Δοκιμάστε διαφορετικά φίλτρα ή δημιουργήστε νέα καταχώριση.
+            </p>
+
+        </section>
+
+
+        }
+
+
+    </main>
+
+
+
+
+
+
+
+@if (lightbox()) {
+    <div id="equipmentHelperLightbox" class="equipment-helper-lightbox is-open" (click)="closePhoto($event)">
+        <div class="equipment-helper-lightbox-dialog" role="dialog" aria-modal="true" aria-label="Μεγέθυνση φωτογραφίας">
+            <button type="button" class="equipment-helper-lightbox-close" (click)="closePhoto()" aria-label="Κλείσιμο">×</button>
+            <img class="equipment-helper-lightbox-image" [src]="photoUrl()" [alt]="photoAlt()">
+        </div>
+    </div>
+}
+
+@if (alternative(); as item) {
+    <div class="alternative-inspector-modal is-open" id="alternativeInspectorModal" (click)="closeAlternative($event)">
+        <div class="alternative-inspector-dialog" role="dialog" aria-modal="true" aria-labelledby="alternativeInspectorTitle">
+            <button type="button" class="equipment-lightbox-close" id="alternativeInspectorClose"
+                    aria-label="Κλείσιμο" (click)="closeAlternative()">×</button>
+            <div id="alternativeInspectorContent" class="alternative-inspector-content">
+                <div class="alternative-inspector-head">
+                    <div>
+                        <span class="equipment-inspector-code">{{ item.code || '—' }}</span>
+                        <h2 id="alternativeInspectorTitle">{{ item.description || '—' }}</h2>
+                        <p>{{ [item.manufacturer, item.model].join(item.manufacturer && item.model ? ' · ' : '') }}</p>
+                    </div>
+                    <span class="status">{{ item.status || '—' }}</span>
+                </div>
+                @if (item.equipment_photo_url || item.location_photo_url; as photo) {
+                    <img class="alternative-inspector-photo" [src]="photo" alt="">
+                }
+                <dl class="equipment-inspector-grid">
+                    <div><dt>Αρ. Μητρώου ΔΕΗ</dt><dd>{{ item.dei_registry_number || '—' }}</dd></div>
+                    <div><dt>Κωδικός ΤΕΜ</dt><dd>{{ item.tem_internal_code || '—' }}</dd></div>
+                    <div><dt>Serial Number</dt><dd>{{ item.serial_number || '—' }}</dd></div>
+                    <div><dt>Θέση</dt><dd>{{ item.location || '—' }}</dd></div>
+                </dl>
+                <a class="primary-button" [routerLink]="link('/equipment/' + (item.id))">Άνοιγμα πλήρους καρτέλας</a>
+            </div>
+        </div>
+    </div>
+}

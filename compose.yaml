@@ -1,13 +1,23 @@
 name: equipment-library-mysql
 services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${ELM_FRONTEND_PORT:-8005}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
   app:
     build: .
-    ports:
-      - "127.0.0.1:8005:8000"
     environment:
-      ELM_DATABASE_URL: mysql+pymysql://equipment:${MYSQL_PASSWORD:-local-development-only}@db:3306/equipment?charset=utf8mb4
+      ELM_DATABASE_URL: ${ELM_DATABASE_URL:-mysql+pymysql://equipment:${MYSQL_PASSWORD:-local-development-only}@db:3306/equipment?charset=utf8mb4}
       ELM_STORAGE_DIR: /var/lib/equipment-library
-      ELM_COOKIE_SECURE: "false"
+      ELM_COOKIE_SECURE: ${ELM_COOKIE_SECURE:-false}
+      ELM_SESSION_DAYS: ${ELM_SESSION_DAYS:-14}
+      ELM_LOG_LEVEL: ${ELM_LOG_LEVEL:-INFO}
     volumes:
       - app-files:/var/lib/equipment-library
     depends_on:
@@ -19,7 +29,7 @@ services:
     image: mysql:8.4
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:${ELM_MYSQL_PORT:-3307}:3306"
     environment:
       MYSQL_DATABASE: equipment
       MYSQL_USER: equipment

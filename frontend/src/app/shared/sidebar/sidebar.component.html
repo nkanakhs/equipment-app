@@ -1,0 +1,125 @@
+<aside class="workspace-sidebar" [class.is-menu-open]="menuOpen()">
+    <header class="workspace-brand">
+        <img src="/static/dei-logo-sidebar-v16.webp?v=1160" alt="ΔΕΗ">
+        <h2>{{ settings?.application_name || 'Βιβλιοθήκη Εξοπλισμού' }}</h2>
+        <button class="workspace-menu-toggle" type="button" aria-controls="workspaceNavigation"
+                [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+            Μενού
+        </button>
+    </header>
+
+    <nav class="workspace-navigation" id="workspaceNavigation" aria-label="Κύρια πλοήγηση">
+        @for (entry of links; track entry.href) {
+            @if (!entry.admin || user?.role === 'ADMIN') {
+                @let active = entry.pages.includes(active_page);
+                <a class="workspace-nav-link" [class.active]="active"
+                   [attr.aria-current]="active ? 'page' : null" [routerLink]="link(entry.href)">{{ entry.label }}</a>
+            }
+        }
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user-card">
+            @if (user) {
+                <a [routerLink]="link('/account')" class="sidebar-user-link">
+                    <span class="sidebar-user-avatar">{{ upper(user["full_name"].slice(0, 1)) }}</span>
+                    <span class="sidebar-user-copy">
+                        <strong>{{ user["full_name"] }}</strong>
+                        <small>{{ user["role"] }}</small>
+                    </span>
+                </a>
+                <form appAction method="post" action="/logout">
+                    <button class="sidebar-logout-button" type="submit">Αποσύνδεση</button>
+                </form>
+            }
+        </div>
+        <div class="sidebar-footer">
+            <span class="sidebar-footer-name">
+                @if (truth(settings && settings["library_name"])) {
+                    {{ settings["library_name"] }}
+                } @else {
+                    Equipment Library Manager
+                }
+            </span>
+            <strong class="sidebar-footer-version">v1.60</strong>
+        </div>
+    </div>
+
+</aside>
+<div
+    class="app-toast-container"
+    id="appToastContainer"
+    aria-live="polite"
+    aria-atomic="true"
+>
+    @if (toast(); as notification) {
+        <div [class]="'app-toast app-toast-' + notification.type" [class.show]="toastVisible()">
+            <div class="app-toast-icon">{{ notification.type === 'error' ? '!' : '✓' }}</div>
+            <div class="app-toast-content">
+                <strong>{{ notification.type === 'error' ? 'Προσοχή' : 'Ολοκληρώθηκε' }}</strong>
+                <span>{{ notification.message }}</span>
+            </div>
+            <button class="app-toast-close" type="button" aria-label="Κλείσιμο" (click)="dismissToast()">×</button>
+        </div>
+    }
+</div>
+
+
+
+
+
+<div
+    class="app-confirm-backdrop"
+    id="appConfirmBackdrop"
+    [attr.aria-hidden]="!confirmation()"
+    [class.show]="!!confirmation()"
+    (click)="closeOnBackdrop($event)"
+>
+
+    <div
+        class="app-confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appConfirmTitle"
+        aria-describedby="appConfirmMessage"
+    >
+
+        <div class="app-confirm-icon">
+            !
+        </div>
+
+        <div class="app-confirm-copy">
+
+            <strong id="appConfirmTitle">
+                Επιβεβαίωση ενέργειας
+            </strong>
+
+            <span id="appConfirmMessage">
+                {{ confirmation()?.message || 'Θέλεις να συνεχίσεις;' }}
+            </span>
+
+        </div>
+
+        <div class="app-confirm-actions">
+
+            <button
+                class="app-confirm-cancel"
+                id="appConfirmCancel" (click)="closeConfirmation()"
+                type="button"
+            >
+                Ακύρωση
+            </button>
+
+            <button
+                class="app-confirm-accept"
+                id="appConfirmAccept" (click)="confirmSubmission()"
+                type="button"
+            >
+                Επιβεβαίωση
+            </button>
+
+        </div>
+
+    </div>
+
+</div>

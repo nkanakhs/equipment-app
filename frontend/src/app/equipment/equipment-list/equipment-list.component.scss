@@ -1,0 +1,107 @@
+.equipment-helper-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10060;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: rgba(5, 18, 32, 0.84);
+    backdrop-filter: blur(3px);
+}
+
+.equipment-helper-lightbox.is-open {
+    display: flex;
+}
+
+.equipment-helper-lightbox-dialog {
+    position: relative;
+    width: min(1200px, 94vw);
+    height: min(820px, 90vh);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.34);
+    padding: 18px;
+}
+
+.equipment-helper-lightbox-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.equipment-helper-lightbox-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13, 34, 56, 0.94);
+    color: white;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+.equipment-helper-lightbox-close:hover {
+    background: #1976d2;
+}
+
+
+.inspector-photo-button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.inspector-photo-button {
+    height: 100%;
+}
+
+.equipment-inspector-main-photo img,
+.equipment-inspector-thumb img {
+    display: block;
+}
+
+.equipment-workspace {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr) !important;
+}
+
+.equipment-browser-table-wrap {
+    overflow-x: auto !important;
+}
+
+.equipment-browser-table {
+    min-width: 570px !important;
+}
+
+.equipment-browser-table th,
+.equipment-browser-table td {
+    padding-inline: 8px !important;
+}
+
+.equipment-browser-table th abbr {
+    text-decoration: none;
+}
+
+.equipment-browser-table .equipment-browser-name {
+    grid-template-columns: 38px minmax(0, 1fr) !important;
+    gap: 8px !important;
+}
+
+@media (max-width: 1120px) {
+    .equipment-workspace {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}

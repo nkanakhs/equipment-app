@@ -1,15 +1,15 @@
-from fastapi import Request, Form, HTTPException
-from fastapi.responses import RedirectResponse, Response
+from app.core.http import form, RequestError
+from app.core.http import redirect_to, download_response
 from datetime import datetime
 import csv
 import io
 from app.db.session import get_connection
-from app.core.templating import templates
+from app.core.http import page_data
 from app.services.settings import get_settings
 from app.repositories import history as queries
 
 
-def export_selected_history(selected_items: list[str] = Form(...)):
+def export_selected_history(selected_items: list[str] = form(...)):
     connection = get_connection(write=True)
     cursor = connection.cursor()
     rows = []
@@ -98,7 +98,7 @@ def export_selected_history(selected_items: list[str] = Form(...)):
             )
     connection.close()
     if not rows:
-        raise HTTPException(status_code=400, detail="Δεν επιλέχθηκε έγκυρη χρέωση για εξαγωγή.")
+        raise RequestError(status_code=400, detail="Δεν επιλέχθηκε έγκυρη χρέωση για εξαγωγή.")
     output = io.StringIO()
     writer = csv.writer(output, delimiter=";")
     writer.writerow(
@@ -138,7 +138,7 @@ def export_selected_history(selected_items: list[str] = Form(...)):
         )
     csv_bytes = ("\ufeff" + output.getvalue()).encode("utf-8")
     filename = "selected_history_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".csv"
-    return Response(
+    return download_response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
@@ -146,11 +146,11 @@ def export_selected_history(selected_items: list[str] = Form(...)):
 
 
 def history_redirect():
-    return RedirectResponse(url="/history/missions", status_code=303)
+    return redirect_to(url="/history/missions", status_code=303)
 
 
 def mission_history_page(
-    request: Request, destination: str = "", team: str = "", year: str = "", page: int = 1
+    destination: str = "", team: str = "", year: str = "", page: int = 1
 ):
     connection = get_connection()
     cursor = connection.cursor()
@@ -183,9 +183,8 @@ def mission_history_page(
     teams = queries.mission_history_page_4(cursor, ()).fetchall()
     years = queries.mission_history_page_5(cursor, ()).fetchall()
     connection.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="history_missions.html",
+    return page_data(
+        "history_missions",
         context={
             "mission_history": mission_history,
             "destinations": destinations,
@@ -203,7 +202,7 @@ def mission_history_page(
     )
 
 
-def individual_history_page(request: Request, year: str = "", page: int = 1):
+def individual_history_page(year: str = "", page: int = 1):
     connection = get_connection()
     cursor = connection.cursor()
     page = max(1, page)
@@ -222,9 +221,8 @@ def individual_history_page(request: Request, year: str = "", page: int = 1):
     ).fetchall()
     years = queries.individual_history_page_3(cursor, ()).fetchall()
     connection.close()
-    return templates.TemplateResponse(
-        request=request,
-        name="history_individual.html",
+    return page_data(
+        "history_individual",
         context={
             "history": history,
             "years": years,

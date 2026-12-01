@@ -1,0 +1,54 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {"analytics": false},
+  "projects": {
+    "equipment": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "equipment:build:development",
+            "proxyConfig": "proxy.conf.mjs"
+          }
+        },
+        "build": {
+          "builder": "@angular/build:application",
+          "configurations": {
+            "development": {"optimization": false, "outputHashing": "none"}
+          },
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "polyfills": ["zone.js"],
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist",
+            "outputHashing": "all",
+            "styles": [
+            "src/styles/shared/foundation.css",
+            "src/styles/shared/controls.css",
+            "src/styles/shared/data-display.css",
+            "src/styles/features/accounts.css",
+            "src/styles/features/dashboard.css",
+            "src/styles/features/directory.css",
+            "src/styles/features/equipment.css",
+            "src/styles/features/history.css",
+            "src/styles/features/missions.css",
+            "src/styles/features/picking.css",
+            "src/styles/features/reports.css",
+            "src/styles/features/settings.css",
+            "src/styles/shared/composition.css",
+            "src/styles/shared/feedback.css",
+            "src/styles/shared/workspace.css",
+            "src/styles/shared/print.css"
+            ],
+            "assets": [{"glob": "**/*", "input": "static", "output": "/static"}]
+          }
+        }
+      }
+    }
+  }
+}

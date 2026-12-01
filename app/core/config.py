@@ -14,11 +14,11 @@ class Settings(BaseSettings):
     session_days: int = Field(default=14, ge=1)
     cookie_secure: bool = False
     log_level: str = "INFO"
+    max_upload_bytes: int | None = Field(default=None, ge=1)
 
 
 settings = Settings()
 BASE_DIR = settings.storage_dir.expanduser().resolve()
-STATIC_PATH = PROJECT_DIR / "app" / "static"
 UPLOADS_PATH = BASE_DIR / "uploads"
 EQUIPMENT_PHOTOS_PATH = UPLOADS_PATH / "equipment"
 LOCATION_PHOTOS_PATH = UPLOADS_PATH / "locations"

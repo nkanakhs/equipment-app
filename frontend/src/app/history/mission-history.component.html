@@ -1,0 +1,442 @@
+<main [class.history-export-mode]="exportMode()" class="main-content history-page">
+
+        <header class="topbar history-topbar">
+
+            <div>
+
+                <div class="breadcrumb">
+                    Βιβλιοθήκη Εξοπλισμού / Ιστορικό Κινήσεων
+                </div>
+
+                <h1>
+                    Εκτός Έδρας Χρεώσεις
+                </h1>
+
+                <p>
+                    Ιστορικό αποστολών εξοπλισμού σε Σταθμούς και Ομάδες Μετρήσεων
+                </p>
+
+            </div>
+
+            <div class="topbar-actions">
+
+                <a
+                    class="secondary-button"
+                    [routerLink]="link('/checkout-return')"
+                >
+                    Χρέωση / Επιστροφή
+                </a>
+
+                <button
+                    class="primary-button"
+                    type="button"
+                    id="historyExportToggle"
+                    (click)="toggleExport()"
+                >{{ exportMode() ? "Κλείσιμο Export" : "Export" }}</button>
+
+            </div>
+
+        </header>
+
+        <nav class="history-section-tabs">
+
+            <a
+                class="history-section-tab active"
+                [routerLink]="link('/history/missions')"
+            >
+                Εκτός Έδρας Χρεώσεις
+            </a>
+
+            <a
+                class="history-section-tab"
+                [routerLink]="link('/history/individual')"
+            >
+                Μεμονωμένες Χρεώσεις
+            </a>
+
+        </nav>
+
+        <section class="panel history-filter-panel">
+
+            <form appQueryForm
+                class="history-filter-form history-filter-form-missions"
+                method="get"
+                action="/history/missions"
+            >
+
+                <div class="history-filter-field">
+
+                    <label for="historyDestination">
+                        Σταθμός / Προορισμός
+                    </label>
+
+                    <select
+                        id="historyDestination"
+                        name="destination"
+                    >
+
+                        <option value="">
+                            Όλοι οι Σταθμοί
+                        </option>
+
+                        @for (item of data.destinations; track $index) {
+
+                            <option
+                                value="{{ item['destination'] }}"
+                                [selected]="truth(data.selected_destination == item['destination'])"
+                            >
+                                {{ item["destination"] }}
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="history-filter-field">
+
+                    <label for="historyTeam">
+                        Ομάδα Μετρήσεων
+                    </label>
+
+                    <select
+                        id="historyTeam"
+                        name="team"
+                    >
+
+                        <option value="">
+                            Όλες οι Ομάδες
+                        </option>
+
+                        @for (item of data.teams; track $index) {
+
+                            <option
+                                value="{{ item['team_name'] }}"
+                                [selected]="truth(data.selected_team == item['team_name'])"
+                            >
+                                {{ item["team_name"] }}
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="history-filter-field">
+
+                    <label for="historyYear">
+                        Χρονολογικό Έτος
+                    </label>
+
+                    <select
+                        id="historyYear"
+                        name="year"
+                    >
+
+                        <option value="">
+                            Όλα τα Έτη
+                        </option>
+
+                        @for (item of data.years; track $index) {
+
+                            <option
+                                value="{{ item['year_value'] }}"
+                                [selected]="truth(data.selected_year == item['year_value'])"
+                            >
+                                {{ item["year_value"] }}
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="history-filter-actions">
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                    >
+                        Εφαρμογή Φίλτρων
+                    </button>
+
+                    <a
+                        class="secondary-button"
+                        [routerLink]="link('/history/missions')"
+                    >
+                        Καθαρισμός
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+        @if (truth(data.selected_destination || data.selected_team || data.selected_year)) {
+            <div class="active-filter-strip">
+                <strong>Ενεργά φίλτρα:</strong>
+                @if (truth(data.selected_destination)) {<span class="active-filter-chip">{{ data.selected_destination }}</span>}
+                @if (truth(data.selected_team)) {<span class="active-filter-chip">{{ data.selected_team }}</span>}
+                @if (truth(data.selected_year)) {<span class="active-filter-chip">{{ data.selected_year }}</span>}
+                <a class="active-filter-clear" [routerLink]="link('/history/missions')">Καθαρισμός</a>
+            </div>
+        }
+
+        <form
+            method="post"
+            action="/api/app/history/export-selected" data-native-download
+            id="historyExportForm"
+        >
+
+            <section class="panel mission-history-panel">
+
+                <div class="panel-header history-uniform-header">
+
+                    <div>
+
+                        <h2>
+                            Αποστολές
+                        </h2>
+
+                        <p>
+                            {{ data.total_count }} εγγραφές με τα επιλεγμένα φίλτρα
+                        </p>
+
+                    </div>
+
+                    <div class="mission-history-count">
+                        {{ data.total_count }} χρεώσεις
+                    </div>
+
+                </div>
+
+                @if (truth(data.mission_history)) {
+
+                    <div class="table-container">
+
+                        <table class="mission-history-table history-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th class="history-export-column">Επιλογή</th>
+                                    <th>Αποστολή</th>
+                                    <th>Σταθμός / Προορισμός</th>
+                                    <th>Ομάδα</th>
+                                    <th>Όχημα</th>
+                                    <th>Πινακίδα</th>
+                                    <th>Αναχώρηση</th>
+                                    <th>Εξοπλισμός</th>
+                                    <th>Σε Αποστολή</th>
+                                    <th>Κατάσταση</th>
+                                    <th>Ενέργεια</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @for (mission of data.mission_history; track $index) {
+
+                                    <tr>
+
+                                        <td class="history-export-column">
+
+                                            <input
+                                                class="history-export-checkbox"
+                                                type="checkbox"
+                                                name="selected_items"
+                                                value="mission:{{ mission['id'] }}"
+                                                [checked]="selected().has('mission:' + mission['id'])" (change)="selectExportItem('mission:' + mission['id'], $any($event.target).checked)"
+                                            >
+
+                                        </td>
+
+                                        <td>
+                                            <strong class="history-team">
+                                                {{ mission["mission_code"] || ("Αποστολή #" + mission["id"]) }}
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            {{ mission["destination"] }}
+                                        </td>
+
+                                        <td>
+                                            {{ mission["team_name"] }}
+                                        </td>
+
+                                        <td>
+                                            {{ mission["vehicle"] || "—" }}
+                                        </td>
+
+                                        <td>
+                                            <span class="mono-value">
+                                                {{ mission["license_plate"] || "—" }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="history-date">
+                                                {{ date(mission["departure_date"]) }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <div class="mission-progress-cell">
+                                                <div class="mission-progress-text">
+                                                    <strong>{{ mission["returned_items"] || 0 }}/{{ mission["total_items"] || 0 }}</strong>
+                                                    επιστράφηκαν
+                                                </div>
+                                                <div class="mission-progress-track">
+                                                    <span
+                                                        class="mission-progress-fill"
+                                                        [attr.style]="'width: ' + (truth(mission['total_items']) ? (round(((mission['returned_items'] || 0) * 100 / mission['total_items']))) : '0') + '%;'"
+                                                    ></span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <strong>
+                                                {{ mission["active_items"] || 0 }}
+                                            </strong>
+                                        </td>
+
+                                        <td>
+
+                                            @if (truth(mission["status"] == "Προετοιμασία")) {
+
+                                                <span class="status neutral-status">
+                                                    Προετοιμασία
+                                                </span>
+
+                                            } @else if (truth(mission["status"] == "Ενεργή")) {
+
+                                                <span class="status usage">
+                                                    Ενεργή
+                                                </span>
+
+                                            } @else {
+
+                                                <span class="status returned-status">
+                                                    Ολοκληρωμένη
+                                                </span>
+
+                                            }
+
+                                        </td>
+
+                                        <td>
+
+                                            <a
+                                                class="secondary-button mission-history-open"
+                                                [routerLink]="link('/missions/' + (mission['id']))"
+                                            >
+                                                Προβολή
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                } @else {
+
+                    <div class="history-empty-state">
+
+                        <h3>
+                            Δεν βρέθηκαν αποστολές
+                        </h3>
+
+                        <p>
+                            Δοκίμασε διαφορετικό συνδυασμό φίλτρων.
+                        </p>
+
+                    </div>
+
+                }
+
+            </section>
+            @if (truth(data.total_pages > 1)) {
+                <nav class="app-pagination history-pagination">
+                    <span class="app-pagination-summary">
+                        Σελίδα {{ data.page }} από {{ data.total_pages }} · {{ data.total_count }} εγγραφές
+                    </span>
+                    <div class="app-pagination-buttons">
+                        @if (truth(data.page > 1)) {
+                            <a class="secondary-button pagination-button"
+                               [routerLink]="link((pageUrl(data.page-1)))">← Προηγούμενη</a>
+                        }
+                        @for (page_number of pageNumbers(data.total_pages); track $index) {
+                            @if (truth(page_number == 1 || page_number == data.total_pages || (page_number >= data.page - 2 && page_number <= data.page + 2))) {
+                                <a [class]="'pagination-number ' + (truth(page_number == data.page) ? 'active' : '')"
+                                   [routerLink]="link((pageUrl(page_number)))">{{ page_number }}</a>
+                            } @else if (truth(page_number == data.page - 3 || page_number == data.page + 3)) {
+                                <span class="pagination-ellipsis">…</span>
+                            }
+                        }
+                        @if (truth(data.page < data.total_pages)) {
+                            <a class="secondary-button pagination-button"
+                               [routerLink]="link((pageUrl(data.page+1)))">Επόμενη →</a>
+                        }
+                    </div>
+                </nav>
+            }
+
+            <div
+                class="history-export-bar"
+                id="historyExportBar"
+                [style.display]="exportMode() ? 'flex' : 'none'"
+            >
+
+                <div>
+
+                    <strong id="historyExportCount">
+                        {{ selected().size }} {{ selected().size === 1 ? "επιλεγμένη" : "επιλεγμένες" }}
+                    </strong>
+
+                    <span>
+                        Οι εκτός έδρας χρεώσεις εξάγονται αναλυτικά ανά αντικείμενο.
+                    </span>
+
+                </div>
+
+                <div class="history-export-actions">
+
+                    <button
+                        class="secondary-button"
+                        type="button"
+                        (click)="cancelExport()"
+                    >
+                        Ακύρωση
+                    </button>
+
+                    <button
+                        class="primary-button"
+                        type="submit"
+                        id="historyExportSubmit"
+                        [disabled]="!selected().size"
+                    >
+                        Εξαγωγή Επιλεγμένων
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </main>
+
+

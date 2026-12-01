@@ -100,22 +100,3 @@ def get_connection(*, write=False):
             connection.close()
             raise
     return connection
-
-
-class ConnectionCleanupMiddleware:
-    """Close and roll back abandoned connections even when an endpoint raises."""
-
-    def __init__(self, app):
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] != "http":
-            return await self.app(scope, receive, send)
-        active = []
-        token = connections.set(active)
-        try:
-            await self.app(scope, receive, send)
-        finally:
-            for connection in reversed(active):
-                connection.close()
-            connections.reset(token)

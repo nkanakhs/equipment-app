@@ -1,0 +1,14 @@
+services:
+  frontend:
+    build: !reset null
+    image: node:22-alpine
+    working_dir: /frontend
+    command: ["sh", "-c", "npm ci && exec npm start -- --host 0.0.0.0 --poll 1000"]
+    ports: !override
+      - "127.0.0.1:${ELM_FRONTEND_PORT:-8005}:4200"
+    volumes:
+      - ./frontend:/frontend
+      - frontend-node-modules:/frontend/node_modules
+
+volumes:
+  frontend-node-modules:

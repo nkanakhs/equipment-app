@@ -1,0 +1,20 @@
+<div class="auth-shell">
+    <div class="auth-brand">
+        <img src="/static/dei-logo-sidebar-v16.webp?v=1160" alt="ΔΕΗ">
+        <div>
+            <h1>{{ data.settings['application_name'] || 'Equipment Library Manager' }}</h1>
+            <p>{{ data.settings['library_name'] || 'Βιβλιοθήκη Εξοπλισμού' }}</p>
+        </div>
+    </div>
+    <section class="auth-card">
+        <h2>Σύνδεση Χρήστη</h2>
+        <p>Εισάγετε τα στοιχεία πρόσβασης στην πλατφόρμα.</p>
+        @if (error()) { <div class="auth-error" role="alert">{{ error() }}</div> }
+        @if (truth(query('changed'))) {<div class="auth-success">Ο κωδικός άλλαξε. Συνδεθείτε ξανά.</div>}
+        <form method="post" action="/login" [formGroup]="form" (ngSubmit)="submit()">
+            <label>Username<input name="username" formControlName="username" autocomplete="username" required autofocus></label>
+            <label>Password<input type="password" name="password" formControlName="password" [attr.aria-invalid]="!!error() || null" autocomplete="current-password" required></label>
+            <button class="primary-button auth-submit" type="submit" [disabled]="pending()">Σύνδεση</button>
+        </form>
+    </section>
+</div>

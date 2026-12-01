@@ -1,15 +1,15 @@
-from fastapi import APIRouter
-from fastapi.responses import HTMLResponse
+from flask import Blueprint
+from app.routers import add_route
 from app.services import settings as handlers
 
-router = APIRouter()
+router = Blueprint('settings', __name__)
 
-router.add_api_route("/settings/headquarters/edit", handlers.edit_headquarters, methods=["POST"])
-router.add_api_route(
-    "/settings", handlers.settings_page, methods=["GET"], response_class=HTMLResponse
+add_route(router, "/settings/headquarters/edit", handlers.edit_headquarters, methods=["POST"])
+add_route(
+    router, "/settings", handlers.settings_page, methods=["GET"]
 )
-router.add_api_route("/settings", handlers.update_settings, methods=["POST"])
-router.add_api_route("/settings/backup", handlers.download_backup, methods=["GET"])
-router.add_api_route(
-    "/exports/equipment-filtered", handlers.export_equipment_filtered, methods=["GET"]
+add_route(router, "/settings", handlers.update_settings, methods=["POST"])
+add_route(router, "/settings/backup", handlers.download_backup, methods=["GET"])
+add_route(
+    router, "/exports/equipment-filtered", handlers.export_equipment_filtered, methods=["GET"]
 )

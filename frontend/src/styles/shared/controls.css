@@ -1,0 +1,371 @@
+.primary-button,
+.secondary-button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 8px;
+
+    padding: 10px 15px;
+
+    font-weight: 600;
+
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.primary-button {
+    background: #1976d2;
+
+    color: white;
+}
+
+.primary-button:hover {
+    background: #125da7;
+}
+
+.secondary-button {
+    background: #eef3f8;
+
+    color: #32445d;
+}
+
+.secondary-button:hover {
+    background: #e2e9f1;
+}
+
+.search-form {
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 20px;
+}
+
+.search-form input {
+    flex: 1;
+}
+
+.form-field {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.form-field label {
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: #42516a;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+
+    padding: 11px 12px;
+
+    border: 1px solid #d7e0ea;
+
+    border-radius: 8px;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+
+    font-size: 14px;
+
+    outline: none;
+
+    background: white;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #1976d2;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(25,118,210,0.08);
+}
+
+textarea {
+    resize: vertical;
+}
+
+.form-actions {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 4px;
+}
+
+.button-plus {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.form-section-card {
+    background: #ffffff;
+
+    border: 1px solid #e2e9f1;
+    border-radius: 16px;
+
+    padding: 22px;
+
+    box-shadow:
+        0 8px 24px
+        rgba(20, 39, 68, 0.05);
+}
+
+.form-section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid #edf1f5;
+}
+
+.form-section-kicker {
+    display: block;
+    width: 42px;
+    height: 4px;
+    margin-bottom: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #0d2238;
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+}
+
+.form-section-header h2 {
+    color: #20364e;
+
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.form-section-header p {
+    margin-top: 5px;
+
+    color: #7e8b9d;
+
+    font-size: 12px;
+}
+
+.form-field-wide {
+    grid-column: span 2;
+}
+
+.modern-equipment-form .form-field label {
+    color: #344a62;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.modern-equipment-form input,
+.modern-equipment-form select,
+.modern-equipment-form textarea {
+    background: #fbfcfe;
+    border-color: #dfe6ee;
+}
+
+.modern-equipment-form input:hover,
+.modern-equipment-form select:hover,
+.modern-equipment-form textarea:hover {
+    border-color: #cbd7e3;
+}
+
+.modern-equipment-form input:focus,
+.modern-equipment-form select:focus,
+.modern-equipment-form textarea:focus {
+    background: #ffffff;
+}
+
+.upload-card input[type="file"] {
+    max-width: 260px;
+
+    padding: 8px;
+
+    background: #ffffff;
+
+    font-size: 11px;
+}
+
+.save-equipment-button {
+    min-width: 190px;
+}
+
+@media (max-width: 1000px) {
+
+    .form-field-wide {
+        grid-column: span 2;
+    }
+}
+.form-section-kicker {
+    display: block !important;
+    width: 42px !important;
+    height: 4px !important;
+    min-width: 42px !important;
+    min-height: 4px !important;
+    margin-bottom: 12px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #0d2238 !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    overflow: hidden !important;
+}
+
+.inline-edit-actions .primary-button,
+.inline-edit-actions .secondary-button {
+    min-height: 36px;
+    padding: 0 11px;
+    white-space: nowrap;
+}
+
+.edit-pdf-upload-form .primary-button {
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+.edit-pdf-delete-button {
+    min-height: 34px;
+    padding: 0 11px;
+    background: #ffffff;
+    border: 1px solid #e3c8cc;
+    border-radius: 7px;
+    color: #a64350;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.edit-pdf-delete-button:hover {
+    background: #fff4f5;
+    border-color: #dba9b0;
+    color: #8f2f3e;
+}
+.form-field input,
+.form-field select,
+.form-field textarea,
+.search-form input,
+.search-form select {
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        background-color 0.18s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus,
+.search-form input:focus,
+.search-form select:focus {
+    border-color: #6da7d8;
+    box-shadow:
+        0 0 0 3px rgba(53, 126, 189, 0.10);
+    outline: none;
+}
+
+.primary-button,
+.secondary-button {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+.form-grid {
+    row-gap: 16px;
+    column-gap: 16px;
+}
+
+.form-field label {
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    border-radius: 8px;
+}
+
+input,
+select,
+textarea {
+    min-height: 42px;
+    padding: 10px 12px;
+    font-size: 13px !important;
+    border-radius: 9px;
+}
+
+textarea {
+    min-height: 100px;
+}
+
+.form-field label,
+.form-section-kicker {
+    font-size: 12px !important;
+}
+input,
+select {
+    min-height: 42px;
+}
+
+textarea {
+    min-height: 96px;
+}
+
+.form-field label {
+    font-size: 12px !important;
+}
+.form-field label {
+    font-size:
+        calc(
+            12px
+            * var(--app-font-scale)
+        ) !important;
+}
+
+.pagination-button {
+    min-height: 36px !important;
+    padding: 7px 11px !important;
+}
+
+.presentation-switch input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.presentation-switch input:checked + .presentation-switch-track {
+    background: #1688d4;
+}
+
+.presentation-switch input:checked + .presentation-switch-track::after {
+    transform: translateX(24px);
+}
+.compact-button { min-height:34px !important; padding:7px 11px !important; font-size:12px !important; }
+
+.user-reset-form input {
+    width:130px;
+}

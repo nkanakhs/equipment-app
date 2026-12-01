@@ -1,13 +1,13 @@
-from fastapi import Request, Form, HTTPException
-from fastapi.responses import RedirectResponse
+from app.core.http import form, RequestError
+from app.core.http import redirect_to
 from app.db.session import get_connection
-from app.core.templating import templates
+from app.core.http import page_data
 from app.core.presentation import parse_optional_coordinate, toast_redirect_url
 from app.services.settings import get_settings
 from app.repositories import teams as queries
 
 
-def teams_page(request: Request, section: str = ""):
+def teams_page(section: str = ""):
     connection = get_connection()
     cursor = connection.cursor()
     teams = queries.teams_page_1(cursor, ()).fetchall()
@@ -16,9 +16,8 @@ def teams_page(request: Request, section: str = ""):
     connection.close()
     allowed_sections = {"groups", "vehicles", "headquarters", "stations"}
     resource_section = section if section in allowed_sections else ""
-    return templates.TemplateResponse(
-        request=request,
-        name="teams.html",
+    return page_data(
+        "teams",
         context={
             "teams": teams,
             "vehicles": vehicles,
@@ -30,50 +29,50 @@ def teams_page(request: Request, section: str = ""):
     )
 
 
-def create_team(name: str = Form(...), description: str = Form("")):
+def create_team(name: str = form(...), description: str = form("")):
     name = name.strip()
     description = description.strip()
     if not name:
-        raise HTTPException(status_code=400, detail="Η ονομασία της ομάδας είναι υποχρεωτική.")
+        raise RequestError(status_code=400, detail="Η ονομασία της ομάδας είναι υποχρεωτική.")
     connection = get_connection(write=True)
     cursor = connection.cursor()
     existing = queries.create_team_1(cursor, (name,)).fetchone()
     if existing is not None:
         connection.close()
-        raise HTTPException(status_code=400, detail="Υπάρχει ήδη ομάδα με αυτή την ονομασία.")
+        raise RequestError(status_code=400, detail="Υπάρχει ήδη ομάδα με αυτή την ονομασία.")
     queries.create_team_2(cursor, (name, description))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=groups", "Η ομάδα δημιουργήθηκε επιτυχώς."),
         status_code=303,
     )
 
 
 def edit_team(
-    team_id: int, name: str = Form(...), description: str = Form(""), active: int = Form(1)
+    team_id: int, name: str = form(...), description: str = form(""), active: int = form(1)
 ):
     name = name.strip()
     description = description.strip()
     if not name:
-        raise HTTPException(status_code=400, detail="Η ονομασία της ομάδας είναι υποχρεωτική.")
+        raise RequestError(status_code=400, detail="Η ονομασία της ομάδας είναι υποχρεωτική.")
     connection = get_connection(write=True)
     cursor = connection.cursor()
     team = queries.edit_team_1(cursor, (team_id,)).fetchone()
     if team is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Η ομάδα δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Η ομάδα δεν βρέθηκε.")
     duplicate = queries.edit_team_2(cursor, (name, team_id)).fetchone()
     if duplicate is not None:
         connection.close()
-        raise HTTPException(status_code=400, detail="Υπάρχει ήδη άλλη ομάδα με αυτή την ονομασία.")
+        raise RequestError(status_code=400, detail="Υπάρχει ήδη άλλη ομάδα με αυτή την ονομασία.")
     old_name = team["name"]
     queries.edit_team_3(cursor, (name, description, 1 if active == 1 else 0, team_id))
     if old_name != name:
         queries.edit_team_4(cursor, (name, old_name))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=groups", "Η ομάδα ενημερώθηκε."), status_code=303
     )
 
@@ -84,26 +83,26 @@ def delete_team(team_id: int):
     queries.delete_team_1(cursor, (team_id,))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=groups", "Η ομάδα διαγράφηκε."), status_code=303
     )
 
 
-def create_mission_vehicle(model: str = Form(...), license_plate: str = Form(...)):
+def create_mission_vehicle(model: str = form(...), license_plate: str = form(...)):
     model = model.strip()
     license_plate = license_plate.strip().upper()
     if not model or not license_plate:
-        raise HTTPException(status_code=400, detail="Μοντέλο και πινακίδα είναι υποχρεωτικά.")
+        raise RequestError(status_code=400, detail="Μοντέλο και πινακίδα είναι υποχρεωτικά.")
     connection = get_connection(write=True)
     cursor = connection.cursor()
     duplicate = queries.create_mission_vehicle_1(cursor, (license_plate,)).fetchone()
     if duplicate is not None:
         connection.close()
-        raise HTTPException(status_code=400, detail="Υπάρχει ήδη όχημα με αυτή την πινακίδα.")
+        raise RequestError(status_code=400, detail="Υπάρχει ήδη όχημα με αυτή την πινακίδα.")
     queries.create_mission_vehicle_2(cursor, (model, license_plate))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=vehicles", "Το όχημα προστέθηκε."), status_code=303
     )
 
@@ -114,26 +113,26 @@ def delete_mission_vehicle(vehicle_id: int):
     queries.delete_mission_vehicle_1(cursor, (vehicle_id,))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=vehicles", "Το όχημα διαγράφηκε."), status_code=303
     )
 
 
 def create_mission_destination(
-    name: str = Form(...),
-    station_code: str = Form(""),
-    category: str = Form(""),
-    energy_source: str = Form(""),
-    area_system: str = Form(""),
-    address: str = Form(""),
-    latitude: str = Form(""),
-    longitude: str = Form(""),
-    coordinate_accuracy: str = Form(""),
-    operational_status: str = Form(""),
-    notes: str = Form(""),
-    is_location_verified: int = Form(0),
-    show_on_map: int = Form(0),
-    active: int = Form(1),
+    name: str = form(...),
+    station_code: str = form(""),
+    category: str = form(""),
+    energy_source: str = form(""),
+    area_system: str = form(""),
+    address: str = form(""),
+    latitude: str = form(""),
+    longitude: str = form(""),
+    coordinate_accuracy: str = form(""),
+    operational_status: str = form(""),
+    notes: str = form(""),
+    is_location_verified: int = form(0),
+    show_on_map: int = form(0),
+    active: int = form(1),
 ):
     name = name.strip()
     station_code = station_code.strip()
@@ -145,7 +144,7 @@ def create_mission_destination(
     operational_status = operational_status.strip()
     notes = notes.strip()
     if not name:
-        raise HTTPException(status_code=400, detail="Η ονομασία του σταθμού είναι υποχρεωτική.")
+        raise RequestError(status_code=400, detail="Η ονομασία του σταθμού είναι υποχρεωτική.")
     latitude_value = parse_optional_coordinate(latitude, -90, 90, "Latitude")
     longitude_value = parse_optional_coordinate(longitude, -180, 180, "Longitude")
     connection = get_connection(write=True)
@@ -155,7 +154,7 @@ def create_mission_destination(
     ).fetchone()
     if duplicate is not None:
         connection.close()
-        raise HTTPException(status_code=400, detail="Ο σταθμός ή ο κωδικός υπάρχει ήδη.")
+        raise RequestError(status_code=400, detail="Ο σταθμός ή ο κωδικός υπάρχει ήδη.")
     queries.create_mission_destination_2(
         cursor,
         (
@@ -177,27 +176,27 @@ def create_mission_destination(
     )
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=stations", "Ο σταθμός προστέθηκε."), status_code=303
     )
 
 
 def edit_mission_destination(
     destination_id: int,
-    name: str = Form(...),
-    station_code: str = Form(""),
-    category: str = Form(""),
-    energy_source: str = Form(""),
-    area_system: str = Form(""),
-    address: str = Form(""),
-    latitude: str = Form(""),
-    longitude: str = Form(""),
-    coordinate_accuracy: str = Form(""),
-    operational_status: str = Form(""),
-    notes: str = Form(""),
-    is_location_verified: int = Form(0),
-    show_on_map: int = Form(0),
-    active: int = Form(1),
+    name: str = form(...),
+    station_code: str = form(""),
+    category: str = form(""),
+    energy_source: str = form(""),
+    area_system: str = form(""),
+    address: str = form(""),
+    latitude: str = form(""),
+    longitude: str = form(""),
+    coordinate_accuracy: str = form(""),
+    operational_status: str = form(""),
+    notes: str = form(""),
+    is_location_verified: int = form(0),
+    show_on_map: int = form(0),
+    active: int = form(1),
 ):
     name = name.strip()
     station_code = station_code.strip()
@@ -209,7 +208,7 @@ def edit_mission_destination(
     operational_status = operational_status.strip()
     notes = notes.strip()
     if not name:
-        raise HTTPException(status_code=400, detail="Η ονομασία του σταθμού είναι υποχρεωτική.")
+        raise RequestError(status_code=400, detail="Η ονομασία του σταθμού είναι υποχρεωτική.")
     latitude_value = parse_optional_coordinate(latitude, -90, 90, "Latitude")
     longitude_value = parse_optional_coordinate(longitude, -180, 180, "Longitude")
     connection = get_connection(write=True)
@@ -217,13 +216,13 @@ def edit_mission_destination(
     destination = queries.edit_mission_destination_1(cursor, (destination_id,)).fetchone()
     if destination is None:
         connection.close()
-        raise HTTPException(status_code=404, detail="Ο σταθμός δεν βρέθηκε.")
+        raise RequestError(status_code=404, detail="Ο σταθμός δεν βρέθηκε.")
     duplicate = queries.edit_mission_destination_2(
         cursor, (destination_id, name, station_code, station_code)
     ).fetchone()
     if duplicate is not None:
         connection.close()
-        raise HTTPException(status_code=400, detail="Υπάρχει ήδη άλλος σταθμός ή κωδικός.")
+        raise RequestError(status_code=400, detail="Υπάρχει ήδη άλλος σταθμός ή κωδικός.")
     old_name = destination["name"]
     queries.edit_mission_destination_3(
         cursor,
@@ -249,7 +248,7 @@ def edit_mission_destination(
         queries.edit_mission_destination_4(cursor, (name, old_name))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=stations", "Τα στοιχεία του σταθμού ενημερώθηκαν."),
         status_code=303,
     )
@@ -261,6 +260,6 @@ def delete_mission_destination(destination_id: int):
     queries.delete_mission_destination_1(cursor, (destination_id,))
     connection.commit()
     connection.close()
-    return RedirectResponse(
+    return redirect_to(
         url=toast_redirect_url("/teams?section=stations", "Ο σταθμός διαγράφηκε."), status_code=303
     )
